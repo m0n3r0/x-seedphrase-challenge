@@ -1,9 +1,9 @@
 # Todos
 
-<!-- next-id: 11 -->
+<!-- next-id: 12 -->
 
 ## Inbox
-1. [ ] find the secret key — open but stopped per the shortlist STOP rule: no card-anchored 12th word, no new evidence, bounded pinning sweep negative (feea414); #5 stays gated; no exact pubkey match, so do not mark this done
+1. [ ] find the secret key — open but stopped per the shortlist STOP rule: no card-anchored 12th word, no new evidence, bounded pinning sweep negative (feea414); #5 stays gated; no exact pubkey match, so do not mark this done; execution for the current pivot is handled by #11 (Round 9), while #1 remains the goal
 2. [x] do independet review by other agents
 3. [x] independent review has to use hermes
 4. [x] apply additional hint from @inno_sol tweet https://x.com/inno_sol/status/2138729170863837554 (full text, decoded plaintext, encodings, attached image URL in data/tweet-hint.md): 5 interleaved ciphers binary/Morse/Braille/A1Z26/T9 with / separators — re-evaluate the 12 numbered objects and candidate BIP39 words
@@ -13,3 +13,4 @@
 8. [x] maintain a refreshable 917,196-entropy combined manifest as the zero-repeat preload for every R8 sweep and fail closed if it is missing or short
 9. [x] repair noodle recovery: requeue pending stages of failed orders, retry merges once the root checkout is clean, and block duplicate dispatch of R7-E/Stage-1 by checking the merged ledger; record the fix and merge-failure postmortem in brain/learnings (ledger closeout 399009d)
 10. [x] independent review of the gated-12! plan and the ASR/OCR output before dispatch; require a pinned set, an explicit budget, and a stop rule; no sweep on an unpinned set (review da434a5/b701e85; NO-GO; #5 gated)
+11. [ ] Round 9: generic evidence-audit/re-pin pivot — audit all available clue evidence for a defensible 12-word pin or genuinely new words; if pinned, bounded verification on ONE set (<=7200s, <=90,592,800 derivations, zero-repeat 917,196 manifest, exact SLIP-0010 m/44'/501'/0'/0'); if not pinned, expand evidence/pool within budget and record negatives; do not run unpinned 11!/12! or C(14,12) Cartesian; no secrets/funds; refs [[plans/round9-frontier/overview]]
