@@ -67,4 +67,5 @@
 - [[learnings/seedphrase-challenge-round30-schedule]] — R30 schedule refresh: empty orders-next, #1/#5 gated; R29 record is HEAD, no new work
 - [[learnings/seedphrase-challenge-round31-schedule]] — R31 schedule refresh: empty orders-next, #1/#5 gated; R30 record is HEAD, no new work
 - [[learnings/seedphrase-challenge-round32-schedule]] — R32 schedule refresh: empty orders-next, #1/#5 gated; R31 record is HEAD, no new work
-- [[learnings/seedphrase-challenge-round33-schedule]] — R33 schedule refresh: empty orders-next, #1/#5 gated; R32 record is HEAD, no new work
+- [[learnings/seedphrase-challenge-round33-schedule]] — R33 schedule refresh: empty orders-next, #1/#5 gated; R32 record is HEAD
+- [[learnings/seedphrase-challenge-round34-schedule]] — R34 schedule refresh: empty orders-next, #1/#5 gated; R33 record is HEAD, no new work
