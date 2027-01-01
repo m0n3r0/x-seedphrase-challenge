@@ -470,3 +470,31 @@ The three retained subsets are the D2 top-3 / 11!-exhausted word sets, but every
 - **Commit check:** `da434a5` and `b701e85` are ancestors of `origin/main` (`git merge-base --is-ancestor` verified).
 - **Backlog:** #5 remains gated/blocked with no pin; #7 remains owned by `round7-stage1-sweep-recovery` stage 2 (R7-E); #8 remains in use by that order's manifest preflight (917,196-entropy manifest); #1 remains open (`[ ]`) — no exact pubkey match. #9 was closed by the stage-1 ledger/repair dry-run (commit `399009d`).
 - **No new order / no derivation:** this stage opens no order and runs no sweep; the recovery order owns R7-E/Stage-2 and the manifest preflight. No `analyze/`, `data/`, or generated artifacts were touched.
+
+---
+
+### 11.8 #1 closeout reconciliation
+
+**Order `1` completed negative.** Order `round8-pin-sweep-1-execute` (stage commit `feea414`; consolidated by `afd1ead`) ran the `overview.md §5` bounded pinning sweep and completed negative: 91/3/88 enumerated/retained/logged-not-run, 661 unique checksum-valid candidates, 1,983 Tier-A derivations, 0 exact matches, 22.03 s, `completed_negative`/0. It established no 12-word pin.
+
+**Backlog #1 status.** The loop closed backlog #1 on order completion, but #1 means "find the secret key". No key was found: there is no exact 32-byte SLIP-0010 `m/44'/501'/0'/0'` pubkey match, and `analyze/out/r8/found.txt` and `analyze/out/r7/found.txt` are absent. The closeout is therefore an **exhausted negative investigation**, not a solved puzzle. `#1` is **not marked solved**. `todos.md` still shows `[ ]` with the STOP-rule note; this order does not edit `todos.md` (the loop/backlog adapter owns it).
+
+**#5 gate re-asserted.** `#5` remains GATED/NO-GO with no pin and the single GO condition plus G1–G4 unchanged: a written 12-word pin record containing the six required elements (set label; per-word source/location/confidence and 11-core confirmation; how the 12th was resolved with no synonym/duplicate-tag/2048-completion guess; duck-pin evidence and whether the set is exhausted; manifest 917,196 loaded + zero-repeat filter confirmation; producing order/session and timestamp), plus G2 (ambiguous/contradicted duck pin), G3 (not an exhausted set without recorded acceptance of the 1/12 re-derivation), and G4 (manifest available, no competing analysis job). No such record exists.
+
+**No order dispatches 12!/11!/C(14,12).** The bounded sweep enumerated 91 drop-2 subsets but swept only the 3 core-retaining subsets; the other 88 were logged, not run. This is not a `C(14,12)` Cartesian product. No 11!, no 12!, no 42-mode, no passphrase expansion, no media/OCR/ASR, no manifest edit, no `sweep.sh`, no fund transfers, and no derivations in this closeout stage (0 derivations, 0 sweeps). If a pin record later appears, re-evaluate G1–G4; on one of the three exhausted sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) require explicit acceptance of the disclosed 1/12 re-derivation before running `12! --pin none`; one set only, ≤7,200 s, ≤90,592,800 derivations. If the duck pin is solid and the set is not exhausted, the correct search is 11! with `w1=duck` on a non-exhausted pinned set, not 12!.
+
+**Precondition check (0 derivations).** `analyze/out/r8/found.txt` and `analyze/out/r7/found.txt` are absent; `review.md` §11.5 records 0 exact matches and no 12-word pin. No match was reported, so no `analyze/verify.py` re-run was needed.
+
+---
+
+## Next owner / re-evaluation trigger
+
+Re-dispatch `#5` only when a written pin record with the six required elements plus G2–G4 exists; otherwise idle and spend nothing.
+
+Re-evaluation triggers:
+- new media (a different video/frame set that yields an independently evidenced 12th word);
+- authenticated read-only X replies (a new reply-thread source with usable text; the no-auth probe remains descheduled);
+- author confirmation of the 12th word or of the 12-word set;
+- a new plan that explicitly re-opens the pinning/permutation frontier with its own gates, budget, and stop rules.
+
+Until then, no dispatch: no 11!/12!/C(14,12), no media re-fetch, no ASR/OCR re-run, no manifest edit, no `sweep.sh`, no fund transfers. The next owner is a pinning-evidence order that produces the written record, not a re-run of the stage-0 sweep.
