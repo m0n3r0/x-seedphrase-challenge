@@ -36,3 +36,4 @@
 - [[learnings/seedphrase-challenge-round6-verify]]
 - [[learnings/seedphrase-challenge-round7-design]]
 - [[learnings/seedphrase-challenge-round7]]
+- [[learnings/seedphrase-challenge-round8]]
