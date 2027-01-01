@@ -112,3 +112,32 @@ The 917,196-entropy manifest is **not persisted**. It is rebuilt from the
 existing R1-R6 / Stage-0 generators in memory on every run (458,412 prior +
 458,784 R6-A..G new = 917,196). No manifest file, log dump, seed phrase,
 private key, or keypair is committed; `analyze/out/` stays gitignored.
+
+## Review — stage 8-1 (2027-01-01)
+
+Independent review of execute commits `37d9d1c` + `5dc8fcf` (branch
+`8-manifest-maintenance-0-execute`), merged into `8-1-execute` as `b1172b8`.
+All checks pass; 0 derivations.
+
+- Normal: `--capture-only` exit 0, 917,196 unique (458,412 prior + 458,784
+  R6), 21.4 s; tripwires on PBKDF2/worker/run_set recorded 0 calls.
+- Forced short (sweep and `--capture-only`): exit 2,
+  `manifest short: 917195 < 917196`, 0 derivation/run_set calls before the guard.
+- Forced missing/unavailable (sweep and `--capture-only`): exit 2,
+  `manifest missing/unavailable ...`, 0 calls.
+- Full-manifest sweep reaches `run_set` once; negative control (no-op guard)
+  fails the short test with `run_set saw manifest len 917195`, so the suite
+  catches guard removal/misplacement.
+- `python3 analyze/test_manifest_guard.py` -> 10/10 OK (0.12 s, 0
+  derivations); `python3 analyze/round6_verify.py --self-test` -> 42/42.
+- R8 helpers `round8_redstring_graph.build_seen_manifest` /
+  `round8_everyframe_ocr.build_manifest`: full -> 917,196, short/missing ->
+  `ManifestShort`/`ManifestUnavailable`, 0 derivations; ASR inline guard
+  returns 2 (code-verified).
+- Guard is in-memory only (no file I/O); no R6 generator/sweep logic changed;
+  #8 diff limited to six analyze files + three brain files. No
+  sweeps/media/ASR/OCR/fund transfers/secrets/analyze/out/logs in the #8
+  diff. `git status --short` and `git diff --check` clean.
+
+Closeout: #8 fail-closed guard verified; ready for merge (review branch
+`8-1-execute` @ `b1172b8` + this note).
