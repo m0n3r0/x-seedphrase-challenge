@@ -1,0 +1,7 @@
+# Learning: opencode default Inkling model availability on this host
+
+- `opencode run` in v2.7.0 takes the prompt as a positional argument; `-p` belongs to the root `opencode` command.
+- Default local model `strata/inkling-2-mini-sq-20` is unusable here: Strata engine needs ~28.22 GiB TotalAlloc (workSet 29.0 GiB) on a 32 GiB M1 Max and fails with `mtl: command buffer failed: Insufficient Memory` while Ollama VLM servers for concurrent sessions are resident. `sq-20-256k.choices.json` also sets `"vision": "off"` and `~/.config/opencode/opencode.json` declares text-only input for this model, so it cannot ingest images even if memory frees up.
+- Built-in `ollama/*` models in `opencode models` fail with `registry.ollama.ai/... does not support tools` because opencode sends a `tools` field that Ollama's `/v1/chat/completions` rejects for tool-less VLMs; `litellm/*` models are unavailable (no liteLLM server).
+- Workaround without touching global config or other sessions: a scratch `OPENCODE_CONFIG` defining an OpenAI-compatible provider at a localhost proxy that maps neutral model IDs to the running Ollama VLMs and strips `tools`/`tool_choice`. Then `opencode run --standalone -m <provider>/<id> -f <crop> "<constrained prompt>"` performs image-bearing independent review through opencode.
+- Even with this, qwen2.5vl:3b loops degenerately on open-ended text generation and gemma3:4b fabricates coordinates on the full 1280x1280 scene; constrained single-crop probes plus BIP39 wordlist validity filtering are the only reliable signals.
