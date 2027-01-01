@@ -258,3 +258,50 @@ Until that record exists, 12! stays NO-GO. If the pin arrives with a solid duck 
 - Item 7 (R7-E funding trace): queued in `round7-stage1-sweep-recovery` stage 2; not started here.
 - Item 8 (917,196 manifest refresh): deferred — overlaps the active recovery order's manifest preflight.
 - Item 9 (noodle recovery): loop infrastructure, not agent work.
+
+---
+
+## 10. Final provisional verdict and blocked conditions — `round8-gated-12-review-1-execute` (2027-01-01, JST)
+
+This is the record/handoff pass for the gated 12!. It is an independent static read of `overview.md`, `phases.md`, and the complete ASR evidence in this memo, plus the live state of the in-flight orders. It runs **0 derivations**: no 12!, no 11!, no 14-choose-12 Cartesian product, no OCR/ASR re-run, no media re-fetch, no `sweep.sh`. It does not dispatch Phase 5 and does not consume partial OCR output.
+
+**Final provisional verdict: NO-GO for 12!** — unchanged from §9(d). The exact 12-word set is still unpinned (11 exact corkboard core words plus three non-BIP39 cards; only synonym-resolved 11! sets exist). Stage 1 every-frame OCR was still running at review time (`analyze/round8_everyframe_ocr.py --media analyze/out/r7 --fps 1 --max-seconds 900`); its output was not read or consumed. No exact match was reported: `analyze/out/r8/found.txt` and `analyze/out/r7/found.txt` are absent, no recent commit reports a match, and `todos.md` `#1` remains `[ ]`. No `analyze/verify.py` re-run was needed because there is no candidate to re-verify.
+
+### Backlog status (no dispatch)
+
+| Item | Status | Basis |
+|---|---|---|
+| 5 — gated 12! | **GATED / blocked** | No exact 12-word pin; 12! never runs on an unpinned set; §9(d) NO-GO |
+| 6 — OCR/ASR/reply → pinned set | **IN FLIGHT** | `round8-disjoint-frontier-execution` stage 1 every-frame OCR still running; integration/shortlist **not yet dispatched** |
+| 7 — R7-E funding trace | **IN FLIGHT** | `round7-stage1-sweep-recovery` stage 2 R7-E |
+| 8 — manifest refresh | **DEFERRED** | Overlaps the active recovery preflight; manifest healthy at 917,196 entropies |
+| 9 — noodle recovery | **NOT AGENT WORK** | Loop infrastructure |
+| 10 — this review | **COMPLETE** | This record; 0 derivations |
+
+### GO condition — single, all must hold
+
+An exact 12-word pin record exists in `brain/plans/round8-disjoint-frontier/review.md` or the producing order's record and contains:
+
+1. the exact 12 words and a set label;
+2. per-word evidence — source (OCR/ASR/reply/author), location/timestamp or quote, confidence/token value, and confirmation that each of the 11 core words matches the exact board text;
+3. how the 12th word was resolved, with an explicit statement that no word is a synonym, duplicate-tag, or 2048-completion guess;
+4. the duck-pin evidence: why "start with the duck" does/does not pin `w1=duck` (G2), and whether the set is one of the three 11!-exhausted sets;
+5. confirmation that the 917,196-entropy manifest is loaded and the zero-repeat filter will run;
+6. the producing order/session and timestamp.
+
+Plus **G2** (duck pin ambiguous/contradicted), **G3** (not an exhausted set without recorded explicit acceptance of the disclosed 1/12 re-derivation), and **G4** (manifest available, no competing ASR/analysis job consuming cores). 12! dispatches on **ONE pinned set only**, ≤7,200 s and ≤90,592,800 derivations; exact 32-byte SLIP-0010 `m/44'/501'/0'/0'` equality is the only success; stop all on a match.
+
+### Blocked conditions — any one keeps 12! NO-GO
+
+| Blocked condition | Required action |
+|---|---|
+| Exact 12-word pin absent / set unpinned | Do not run 11!/12!; run the `overview.md §5` bounded pinning sweep (≤2M phrases, ≤300 s, Tier A) or continue OCR/reply/author pinning |
+| Duck pin solid and the set is not exhausted | Search is 11! with `w1=duck` on a non-exhausted pinned set, not 12! |
+| Pin relies only on a 2048 completion or a synonym/duplicate-tag guess | Not a pin; resolve the word with independent evidence |
+| Pin is ASR-only / all ASR tokens hallucinated | ASR contributes zero usable words; the pin must be OCR/reply/author evidence; record the ASR integration as a confirmed negative |
+| Set is one of `pineapple_fruit`, `shaker_mix`, `sombrero_hat` and no explicit acceptance is recorded | Skip 12!, record the structural gap; the `--pin none` 1/12 overlap is disclosed (7,484,400 Tier-A re-derivation plus up to 780,000 Tier-B) |
+| Budget cap reached without a match | Deschedule with exact coverage; do not auto-expand to a second set |
+| Competing ASR/analysis job consumes cores | Wait/deschedule; G4 fails |
+| Match reported | Re-verify with `analyze/verify.py` exact equality; record redacted references only; set `todos.md` `#1` `[x]` only then; stop all |
+
+**Handoff:** the producing order for item 6 must complete stage 1 OCR, then dispatch integration/shortlist only from its filtered output. Item 7's R7-E stage 2 is in flight in `round7-stage1-sweep-recovery`; item 8 remains deferred behind that order's manifest preflight. No new order is opened by this review.
