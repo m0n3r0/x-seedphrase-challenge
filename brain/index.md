@@ -70,3 +70,7 @@
 - [[learnings/seedphrase-challenge-round33-schedule]] — R33 schedule refresh: empty orders-next, #1/#5 gated; R32 record is HEAD
 - [[learnings/seedphrase-challenge-round34-schedule]] — R34 schedule refresh: empty orders-next, #1/#5 gated
 - [[learnings/seedphrase-challenge-round35-schedule]] — R35 schedule refresh: empty orders-next, #1/#5 gated; R34 record is HEAD
+- [[learnings/seedphrase-challenge-round36-schedule]] — R36 schedule refresh: empty orders-next; #11 in flight at Phase 2; #1/#5 gated
+- [[learnings/seedphrase-challenge-round37-schedule]] — R37 schedule refresh: empty orders-next; #11 Phase 2 recorded, order failed at merge check; #1/#5 gated
+- [[learnings/seedphrase-challenge-round38-schedule]] — R38 schedule refresh: empty orders-next; order 11 archived; #1/#5/#11 gated; stale round7 stage-1 flag
+- [[learnings/seedphrase-challenge-round39-schedule]] — R39 schedule refresh: empty orders-next; #1/#5/#11 gated; order 11 archived; stale round7 recovery order left un-retried
