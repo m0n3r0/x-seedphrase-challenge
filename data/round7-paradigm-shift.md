@@ -514,3 +514,180 @@ derivation; the remaining 63,476 unique candidates are new against the
 - [x] D3 skipped per orphan-complete rule; pin-label caveat recorded.
 - [x] No exact match; todos.md #1 unchecked; no secrets/analyze/out committed.
 - [x] stage_yield emitted for this session.
+
+---
+
+## 12. Round 7 Stage 1 recovery — repair-1: ledger guard, E1 wallet link, new E2 slices, E3, handoff
+
+Session `round7-stage1-sweep-recovery-repair-1-execute-20270101-103353-ee2988`,
+worktree `.worktrees/round7-stage1-sweep-recovery-repair-1-execute`, branch
+`round7-stage1-sweep-recovery-repair-1-execute`, base `3c3f135` (= main at start).
+Scope: verify/merge stage 1, E1 read-only wallet-link evidence, new E2 slices only
+(never re-derive the recorded 48,128 x 767 or 4,864 x 5 x 767 slices), E3 only if
+the Round-1 seed is recoverable, then handoff. Cap 1800s / 60M derivations /
+`--workers 8`. No exact match; `todos.md` #1 remains `[ ]`.
+
+### 12.1 Stage 1 merge — already present, not re-run
+
+- `02263f4` (`merge(round7): stage 1 D1/D2 recovery results`) is an ancestor of
+  `3c3f135`/main; `git merge-base --is-ancestor 8cd6ad4 main` succeeds.
+- `8cd6ad4` carries the three D1/D2 commits (`e627b60`, `6e2d6f4`, `8cd6ad4`);
+  `02263f4` merged them with `832ee32`. The worktree is clean at `3c3f135`.
+- D1/D2/D3 results are already in §11 and main. **0 derivations re-run**;
+  no D1/D2/D3 sweep, no media/ASR/OCR, no manifest rebuild/edit.
+
+### 12.2 Ledger guard — old E2 recorded, new slices not
+
+Main ledger:
+- Old R7-E E2 (committed `d6c6f1a`, merged `dbcf3e4`, log
+  `.worktrees/round7-paradigm-shift-1-execute/analyze/out/r7/e_lattice.log`):
+  Tier 1 **48,128 x 767 = 36,914,176** derivs; Tier 2 **4,864 x 5 x 767 =
+  18,653,440** derivs; total **55,567,616** derivs, **0 hits**, 1231.0s, budget
+  stop at 1200s. The log prints `pool=48,000` but `checked`/`derivs` say
+  48,128; the 128-phrase discrepancy is recorded, not silently ignored.
+- Round 6 data records funder `JfbazYjSvt6ZP1pGzPQjicemzpq4r6khwmFAGnq41Eb` and
+  the 11:06:57Z/11:13:03Z transfers, but that record is inaccurate in two ways
+  (see §12.3): 11:06:57Z is 100 USDC, not 0.1 SOL, and the 11:21:26Z tx is a
+  Jupiter swap, not the SOL sweep.
+- The new scope is **not** recorded: 11,042 R5/Stage-0 anchors, 1,872 extra R6
+  phrases beyond 48,128, and the top-5k anchor Tier 2 with the 5 passphrases.
+  E1 signatures/slots and the sweep destination FUHR6Guebv4ErmErPRBENpWSgLuVj1XBCswZBy28CyRs
+  are also absent.
+
+Guard decision: the recorded old slices are **skipped**, not re-derived. The
+new slices are non-duplicative and were run. If the guard were read as "any
+funder/transfer record means full skip," that would skip the 11,042 anchors and
+1,872 new R6 phrases, which are not in the old E2 log; the ledger shows the
+recorded result covers only the 48,128 R6 x 767 + 4,864 x 5 x 767 slices.
+
+### 12.3 E1 — on-chain Round-1 wallet link (read-only; no keys)
+
+Target `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`: **13 incoming txs**
+(`getSignaturesForAddress`, limit 13; all `err=None`).
+
+| Time (UTC) | Slot | Signature | Note |
+|---|---|---|---|
+| 2026-12-31T13:15:36Z | 488206836 | `jXBRFJJjH2kgtWkka3LpYPRs5qU3NP3DjRd3vrtT6rqduCjpjpUCzKYQtzimHVY3EPRAaYfz81yE2rDSZbN2a1i` | first inbound; funder `Jfbaz...` creates ATA `HZaEAASUregN5yATkr7Rtn3h49WLMTM2NZRJwEvDHnVY` and transfers 100 USDC (100,000,000 base units); funder USDC 128.200941 -> 28.200941 |
+| 2026-12-31T13:27:59Z | 488210283 | `3hywaLn9BvdR3f5uZNnk9saLKZH7rUBSdWJWbC7gHKzxVk6FGmUPoj1eAVL8mMZb8cM8UgkC2YZsbKS9n8vXS8De` | ATA/token op; 0 SOL delta |
+| 2026-12-31T13:51:12Z | 488216750 | `5v3gvRorFznYEJ9fbEUwaKxaVuZtaYJYX4X9HMRQxWmehbHs4UQ5Xu2QVFT5G2dAyk5o4qwYvQwWVPdVLR4nFf6k` | +0.003197151 SOL from `H5an24AuMT9L6CJBdGvHrE9VR2aNnYSv82AHNABnwbWH` |
+| 2026-12-31T13:51:33Z | 488216848 | `5ySaciaoJ9Nq9kmgitq4QAHmAhJoyx5J1KnjJP3FTo2Xq6rviAicf2qfvUZqQF7ZpZ2ejbeZEmfpXf3dyrSpu1YK` | +0.001414342 SOL from `ZRet3gX7ZD9UPaaE26b85yyY582Qa3zHi47i4w7V498` |
+| 2026-12-31T13:54:12Z | 488217578 | `4x74DSQ1FG3BYp5NHjU9jRkemqnSMR5yEKxQbYYNVt9Ers9cxPFx1mxesJbqzZ4Pb4WwcYwgvBcox1hUxWqNzQyV` | ATA/token op; 0 SOL delta |
+| 2026-12-31T13:54:18Z | 488217606 | `Lms5yR2GzXb2BYT7sUTqxACPCrRZFG79muyL3k1qv4rgJ3NmpzSP5ZS7DqfRpdmRQty1dCRnJ7NMdZzFrQ1kfUw` | +0.000001 SOL from `H5anDFhQ3TF3vUCBcf72dPZfcWLJPhbm3sKy74H31bWH` |
+| 2026-12-31T15:17:17Z | 488240585 | `PQaoevPhFxdiPKwX4rvUeTUym1NKsZe8fjuL563uwHmF9zU6ZzDXhHkG4rbEJaaPzFrQPgWjgVcH6ZPWSArLCPU` | +0.004426361 SOL from `5ooEUuct177cGrQ7VcycHHcKjbAj4hb3RZaugetJiV9W` |
+| 2026-12-31T15:24:32Z | 488242585 | `2qFCaDbhmH2BrwNaeCDmBmWV6pQ2QaHaHn3W4cJAN9XP497u2R2fatrisKgfsk7jKeXhAdqJgxvyu2w6pyQbGf2e` | ATA/token op; 0 SOL delta |
+| 2026-12-31T15:24:38Z | 488242612 | `2jev5pnzYq1dqH31SEfTSZsaresqkinkJYBDUXqdc58Y3xer8Rq1w9utTRPEw1uNZ1mFudJ97xSkfXMeFNGaPwne` | +0.000001 SOL from `5ooEUuct177cGrQ7VcycHHcKjbAj4hb3RZaugetJiV9W` |
+| 2026-12-31T15:29:20Z | 488243921 | `4qMyRSnnRo8b8JXqH19ot3V69AScQJNn5L4aCrzmNtTCVFKun3Rdnw9a4d7WJT8S32JrKsb5F81hGY8955K6Xp6D` | +0.004929267 SOL from `8pj7VGXhig6LgShi5e79qxUUafz5zukcr2LD8KQkuzS4` |
+| 2026-12-31T17:36:38Z | 488279209 | `4sBBTngiW1dyfdU5pUmPVUb6cbgb6KBjgB6qwZbnJQu6xZka3n6ne1nc9MTHHVS6ks1oknRosTEj7eXipCPuYYW2` | ATA/token op; 0 SOL delta |
+| 2026-12-31T18:29:42Z | 488293943 | `2UoB7i1bqwhSc2XQhXzDNUkwwSgxw3u5dHCjPve9kJcBANk6mtg8NfuzrUy8Qd3gmG5YyduTi1cZEpt3JBsnf6dr` | ATA/token op; 0 SOL delta |
+| 2026-12-31T21:01:42Z | 488336035 | `5WPL9seZesZSuhUA2utDDKi2VVLNBxG5Hebj21GsMBrQdtB3M6LbakN7osAZnWA6tr1xXWydy1fN2xGK3FK2yzo4` | +0.00682013 SOL via `T1TANpTeScyeqVzzgNViGDNrkQ6qHz9KrSBS4aNXvGT`; no plain system transfer |
+
+None of the 13 is from `FUHR6Guebv4ErmErPRBENpWSgLuVj1XBCswZBy28CyRs` (the R1
+sweep destination).
+
+Round-1 wallet `2bdMuaNzZ17weJ3n5y8i88mo5CGsvXaBBEfn3pmc43PY`: **6 txs**.
+
+| Time (UTC) | Slot | Signature | Direction / amount | Note |
+|---|---|---|---|---|
+| 2026-12-31T11:06:57Z | 488171139 | `2qPFjbhxNBvB5LZrZgxCm5bTK9vC5BKJCXkHR7AiKnwdFNCpFCNzydjgWx1C5fsLZ77WjKbDKCQBkxYRuCbhNhey` | `Jfbaz...` -> ATA `6i3fKqjA2uihKjaVz6D2je6prKPF76kzdvSFyiPKhGHo`; 100 USDC (100,000,000 base units) | ATA create + transferChecked; **not 0.1 SOL** |
+| 2026-12-31T11:13:03Z | 488172838 | `29u9V7M4aCedtQHPhQjWpE2Fnsxkv7djARBRxzDvZrPW2B3dcZigPEk9ecTLZFhBm3ETNiBPYLgnvnV4Bcxk8kma` | `Jfbaz...` -> R1; 100,000,000 lamports (0.1 SOL) | system transfer; pre 0 -> post 100,000,000 |
+| 2026-12-31T11:17:33Z | 488174078 | `3ExdSHAdH32EYHjkJXEfhS3JdyfRFAZBj1ku8XAtga7pgJmSCPUnH2PfaLRJGcw9xcw4icGCiBFB8yTufJk5TcRz` | R1 -> `nUVYmqMfJxKTss3RfyHpZ6CqmqwdDXL7Wfc5ncZCSfz`; 100 USDC (100,000,000 base units) | token transfer; fee 12,499 lamports; native delta -12,499 |
+| 2026-12-31T11:19:19Z | 488174569 | `3fBYvXZskYXDBDgZVzo3x93KGRaMDi5j1tfD8DAPLXP6An7uS9e3XfDNTjgBiL3UbQk5fjzBukZtGN26aYQBqGha` | R1 -> `FUHR6Guebv4ErmErPRBENpWSgLuVj1XBCswZBy28CyRs`; 99,976,141 lamports (0.099976141 SOL) | system transfer; native delta -99,987,501 (includes 11,360 fee); **actual SOL sweep** |
+| 2026-12-31T11:19:25Z | 488174592 | `2FtCERqQvghySZqi5MSiA7ozYFpgRK1hmdjRvjKhc8gGqzGtLFEpubaEGUeM7hZYj5GYUAPhNsR65B6KAHkHAAqU` | `Jfbasko...` -> R1 ATA; 1,111 base units (0.001111 USDC) | idempotent ATA create + transferChecked |
+| 2026-12-31T11:21:26Z | 488175158 | `wFCR95M2jkQyKshRj4ch7YVqGB8i4mhJ6e7KB94PZ8CphzpYDwGU3tFYxZefDs8uwii5dVgxVR7d98bqR3kJ12p` | Jupiter swap (program `BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY`, `MintV1`, leaf asset `3H7cUNDjfp1iQ9GEvnxMQyEtyR2tGck3UszvfbbppWva`) | **not a sweep**; no native/token balance change for R1 |
+
+**Sweep destination (confirmed):** `FUHR6Guebv4ErmErPRBENpWSgLuVj1XBCswZBy28CyRs`.
+Its latest signature is exactly `3fBYvXZ...` at 11:19:19Z / slot 488174569;
+native balance 324,173,798 -> 424,149,939 (+99,976,141 lamports). It is **not**
+the target `6tCQWcf...`.
+
+**Target vs sweep destination / child-change:** the target is **not** the sweep
+destination. Its first inbound is 13:15:36Z, after the R1 SOL sweep (11:19:19Z)
+and the 11:21:26Z swap; the 13 inbound list contains no `FUHR6...` transfer.
+Public data does not show the target as a child/change of the R1 wallet; the R1
+wallet's only 0.1 SOL recipient is `FUHR6...`. The target is a separate prize
+wallet funded by the same funder's 13:15:36Z prize flow (100 USDC, ATA
+`HZaEAASUregN5yATkr7Rtn3h49WLMTM2NZRJwEvDHnVY`). The target's SOL inflows are
+small separate transfers from `H5an24...`, `ZRet3...`, `5ooEU...`, `8pj7...` and
+a `T1TAN...` program; none is the R1 sweep.
+
+**Corrections to the plan/Round 6 wording:** (a) 11:06:57Z is **100 USDC**,
+not 0.1 SOL; 11:13:03Z is the 0.1 SOL transfer. (b) The 11:21:26Z tx is a
+Jupiter swap, not the sweep; the SOL sweep is 11:19:19Z to `FUHR6...`.
+(c) "Round-1 swept 8 min after funding" is not exact for the SOL leg: 11:13:03Z
+-> 11:19:19Z is 6m16s; the 100 USDC leg 11:06:57Z -> 11:17:33Z is 10m36s.
+
+### 12.4 E2 — new wallet-scope slices only (old slices skipped)
+
+Script: `analyze/round7_e_wallet_scope.py` (reuses
+`round7_path_lattice._master/_check_paths` and `E_PASS2`; self-test
+`SELFTEST OK: planted phrase found at m/44'/501'/0'/0'/0'`).
+Command: `--workers 8 --max-seconds 1800 --max-derivations 60000000`.
+
+Pool/decomposition (dry-run, then executed):
+
+| Item | Count |
+|---|---:|
+| R6-only 50k pool | 50,000 |
+| Old 48k default pool (skipped) | 48,000 |
+| Extras beyond 48k | 2,000 |
+| 128-phrase buffer for log 48,128 vs 48,000 | 128 |
+| New R6 beyond recorded 48,128 | 1,872 |
+| R5/Stage-0 anchors (not in old R6 pool) | 11,042 |
+| New Tier 1 phrases (anchors + new R6) | 12,914 |
+| New Tier 2 phrases (top-5k anchors; old Tier 2 skipped) | 5,000 |
+
+Planned/actual derivations (767 unique paths; 0/0 duplicate skipped):
+
+| Tier | Phrases | Passphrases | Derivs | Seconds | Result |
+|---|---:|---:|---:|---:|---|
+| E-tier1 | 12,914 | 1 (`""`) | 9,905,038 | 75.1 | 0 hits |
+| E-tier2 | 5,000 | 5 (`E_PASS2`) | 19,175,000 | 161.7 | 0 hits |
+| **Total** | | | **29,080,038** | **248.3 wall** | **negative** |
+
+Old slices skipped, not re-derived: 48,128 x 767 (36,914,176) and
+4,864 x 5 x 767 (18,653,440); total old 55,567,616. The new 29,080,038
+derivations are all new `(phrase, passphrase, path)` triples; the 128 buffer
+covers the old log's 48,128 vs 48,000 discrepancy. No exact match, no budget
+stop, no `found.txt`.
+
+Candidate accounting (old-log convention): raw 17,914 (12,914 Tier 1 + 5,000
+Tier 2 tier-slots); valid 17,914; unique 12,914 (the Tier 2 anchors are a
+subset of the 12,914 Tier 1 phrases); derivations 29,080,038; seconds 248.3;
+result negative. All pool phrases are BIP39-valid by construction; the 0/0
+duplicate path is the only skipped path, so raw = valid = unique at the phrase
+level before the passphrase expansion.
+
+### 12.5 E3 — Round-1 seed recoverability / unfunded link
+
+No R1 log contains the Round-1 wallet's mnemonic/private key; the R1 txs record
+addresses, amounts, slots and program data only. The seed is **not recoverable
+from R1 logs**, so E3 (test the target as a child/change of that seed) was not
+run. The Round-1 -> target link is documented **unfunded** on public evidence:
+the target is not the sweep destination (`FUHR6...` is) and is not shown as a
+child/change. Continue with the on-chain trace/candidate-pool expansion, not the
+path lattice.
+
+### 12.6 Disjointness / verification
+
+- New E2 slices: 11,042 anchors + 1,872 new R6 (Tier 1) and 5,000 anchors x 5
+  (Tier 2). Old 48,128 x 767 + 4,864 x 5 x 767 skipped. The 128 buffer and the
+  anchor/R6 disjointness assertions pass; no `(phrase, passphrase, path)` repeat
+  against the recorded old slices.
+- No exact match; `todos.md` #1 remains `[ ]`; no seed/private key/keypair
+  committed; `analyze/out/` (including any gitignored `found.txt`) not committed.
+- Changed files: `analyze/round7_e_wallet_scope.py` (new script),
+  `data/round7-paradigm-shift.md` (this log), `brain/learnings/seedphrase-challenge-round7-e-wallet-scope.md`
+  and `brain/index.md` (learning/index). No `todos.md`, no `sweep.sh`, no funds.
+- E1/E2/E3 evidence is public-chain/ledger data; no credentials or secrets used.
+
+### 12.7 Handoff
+
+- Stage 1 D1/D2: complete by merge `02263f4`; 0 re-runs.
+- R7-E: E1 negative/unfunded link (target not sweep destination; sweep dest
+  `FUHR6...`); E2 new slices 29,080,038 derivs / 0 hits / 248.3s; old slices
+  skipped. E3 not run (seed not recoverable).
+- Next (only on new evidence): if the R1 seed becomes recoverable, run E3; if
+  the target is shown to be a child/change, trace `FUHR6...`/the target's
+  inbound senders; otherwise expand the candidate pool, not the path lattice.
+  Do not re-run the old 48,128 x 767 or 4,864 x 5 x 767 slices.
+- `todos.md` #1 stays `[ ]` (no exact pubkey equality).
