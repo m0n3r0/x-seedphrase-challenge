@@ -48,4 +48,5 @@
 - [[learnings/seedphrase-challenge-round11-schedule]] — R11 schedule refresh: empty orders-next, #1/#5 gated
 - [[learnings/seedphrase-challenge-round12-schedule]] — R12 schedule refresh: empty orders-next, #1/#5 gated
 - [[learnings/seedphrase-challenge-round14-schedule]] — R14 schedule refresh: empty orders-next; stale recovery queue diagnosed (repair stage-1 exit 128 = merge check, R7-E already at 7a88ea9)
+- [[learnings/seedphrase-challenge-round15-schedule]] — R15 schedule refresh: empty orders-next; #1/#5 still gated; no new work since R14
 - [[learnings/seedphrase-challenge-round13-schedule]] — R13 schedule refresh: empty orders-next, #1/#5 gated
