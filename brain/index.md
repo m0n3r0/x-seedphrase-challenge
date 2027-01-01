@@ -78,3 +78,4 @@
 - [[learnings/seedphrase-challenge-round41-schedule]] — R41 schedule refresh: empty orders-next; #1/#5/#11 gated; R40 record is HEAD, no new work
 - [[learnings/seedphrase-challenge-round42-schedule]] — R42 schedule refresh: empty orders-next; #1/#5/#11 gated; round9 phases 3–6 not actionable
 - [[learnings/seedphrase-challenge-round43-schedule]] — R43 schedule refresh: empty orders-next; #1/#5/#11 gated; R42 record is HEAD, no new work
+- [[learnings/seedphrase-challenge-round44-schedule]] — R44 schedule refresh: empty orders-next; #1/#5/#11 gated; R43 record is HEAD, no new work
