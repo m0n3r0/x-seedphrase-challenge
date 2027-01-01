@@ -8,3 +8,6 @@ analyze/out/
 
 # OS files
 .DS_Store
+
+# Noodle runtime state
+.noodle/.worktrees/
