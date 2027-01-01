@@ -80,6 +80,20 @@ Commit `6cd326b` (`data/round6-paradigm-shift.md` §6.4, `brain/learnings/seedph
 ### 3.2 Phase 4 / L4 capability check — recorded negative (0 derivations)
 Live read-only probe of `https://api.fxtwitter.com/inno_sol/status/2138698716211257439/replies`: HTTP `200 OK`, `code=200`, `tweet.replies=136`, but response contains only the parent tweet (`tweet` key, no `replies` thread payload) — matching R6 §1.4. No read-only X bearer token is present in the environment. Therefore L4 is **descheduled with a recorded capability gap**: 0 derivations, 0 new BIP39 words, no credentials created or committed. `analyze/round7_replies_verify.py` remains a future script contract only if authenticated read access becomes available.
 
+**Phase 4 execution record (order `1-0-execute`, session `1-0-execute-20270101-083914-0f12d8`):**
+`analyze/round7_replies_verify.py --selftest` passed (`SELFTEST OK: exact SLIP-0010 m/44'/501'/0'/0' match`), proving the single-path verifier and batched worker path. Then `python3 analyze/round7_replies_verify.py --max-seconds 900 --workers 10` ran in ~1 s (log `analyze/out/r7_replies.log`, gitignored), exit `3` (no-auth/unavailable), 0 derivations, no `found.txt` match. Exact endpoint log:
+
+| Endpoint | HTTP | Status | Texts |
+|---|---:|---|---:|
+| `https://api.fxtwitter.com/inno_sol/status/2138698716211257439/replies` | 200 | `parent_only (tweet.replies=136)` | 0 |
+| `https://syndication.twitter.com/srv/timeline-profile/screen-name/inno_sol` | 429 | `HTTPError 429` | 0 |
+| `https://cdn.syndication.twimg.com/tweet-result?id=2138698716211257439&lang=en` | 403 | `HTTPError 403` | 0 |
+| `https://x.com/inno_sol/status/2138698716211257439` | 200 | `html_shell (no tweet/reply text)` | 0 |
+| `https://api.fxtwitter.com/inno_sol/status/2138698716211257439` | 200 | `no_thread_payload` | 0 |
+| `https://api.twitter.com/2/tweets/search/recent?query=conversation_id:2138698716211257439&max_results=100&tweet.fields=text,author_id,conversation_id` | — | `skipped_no_bearer` | 0 |
+
+`TOKENS total=0 bip39=0 unique_bip39=0 new_words=0`, `NEW_BIP39_WORDS exact=[]`, `AUTH auth_available=False thread_payloads=0`. L4 remains descheduled with a recorded capability gap; no credentials created or committed. The script's 11! / bounded `C(n,7) x orders x 2048` branches (reusing the capture-only 917,196-entropy zero-repeat manifest, verifying SLIP-0010 `m/44'/501'/0'/0'` by exact equality only, ≤2M derivations) are implemented and selftest-verified for any future authenticated/new-word input.
+
 ### 3.3 Handoff for this pipeline
 Only Phase 4 (L4, blocked on auth) and Phase 6 (handoff/record) remain; Phase 5 (12! without duck pin) stays gated on an exact 12-word set with an ambiguous duck pin. The order identity (`round7-unclaimed-frontier`, session `1-0-task-20270101-071648-ed1816`) is preserved. Do not dispatch a second plan or CPU-heavy sweeps while the orphan duplicate 11! sweep consumes ~9 cores.
 

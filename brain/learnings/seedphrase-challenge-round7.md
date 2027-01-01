@@ -164,3 +164,13 @@ are different searches with their own budgets.
   HTTP 200 with `tweet.replies=136` but only the parent tweet payload; no
   read-only X bearer token in env. L4 stays a recorded capability gap, not a
   derivations phase.
+- L4 follow-up (order `1-0-execute`, `analyze/round7_replies_verify.py`):
+  `tweet.replies` is an `int` (136), not a list — a thread payload must be
+  distinguished by type, not key presence. Same-day fallback statuses:
+  syndication profile 429, `cdn.syndication.twimg.com/tweet-result` 403,
+  `x.com/inno_sol/status/...` 200 but a 32 KB JS shell with 0 tweet words,
+  `api.fxtwitter.com/.../status/<id>` 200 parent-only. Read-only X API v2
+  skipped because no `X_BEARER_TOKEN`/`TWITTER_BEARER_TOKEN` exists in env;
+  0 tokens, 0 new BIP39 words, 0 derivations, exit 3. The verification
+  path (exact SLIP-0010 `m/44'/501'/0'/0'` only, capture-only 917,196-entropy
+  zero-repeat manifest) is selftest-verified and ready if auth/new words appear.

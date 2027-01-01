@@ -1,6 +1,6 @@
 # Round 7 Frontier Plan — Review/Record/Handoff + Unclaimed Leads
 
-**Status:** planning-only + Phase 3 closeout (0-derivation no-op). No derivations, brute force, media re-fetch, or sweeps were run in this stage.
+**Status:** Phase 3 closeout (0-derivation no-op) + Phase 4 executed (0 derivations, recorded capability gap) + Phase 6 handoff recorded by order `1-0-execute` / session `1-0-execute-20270101-083914-0f12d8`. Only Phase 5 (12! without duck pin) remains gated/skipped; no derivations, brute force, media re-fetch, or sweeps were run in this stage.
 **Target:** `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`
 **Closeout (Phase 3 / L3):** CLOSED — exhausted by `1-1-execute` (commit `6cd326b`, `data/round6-paradigm-shift.md` §6.4, `brain/learnings/seedphrase-challenge-round7.md` §5, `analyze/out/r7_french.log`). A3a premise failure (only `globe` of 11 anchors in the French BIP39 list) and A3b full negative (20,000 English phrases × 25 French passphrases × 3 paths = `1,500,000` derivations, `447.0 s`, 0 matches). No disjoint L3 slice survives: an independent check of all installed BIP39 language lists found 1/11 anchors in French and 0/11 in every other non-English list. Do NOT re-run `analyze/round7_french_verify.py`'s default A3a/A3b path. Only Phase 4 (L4) and Phase 6 (handoff) remain active in this pipeline; Phase 5 stays gated/skipped.
 **Success definition:** exact BIP39 → SLIP-0010 Ed25519 Solana pubkey equality with the target. No partial, visual, or probabilistic match counts.
@@ -155,3 +155,5 @@ Do **not** run 11! or 12! on an unpinned set. Instead:
 - [ ] Commit message conventional; `stage_yield` emitted for session `1-0-task-20270101-071648-ed1816`.
 
 **Phase 3 closeout state:** 0 derivations, no `found.txt` match, no disjoint L3 slice identified; only Phase 4 and Phase 6 remain active in this pipeline.
+
+**Phase 4 / Phase 6 handoff state (order `1-0-execute`):** `analyze/round7_replies_verify.py` implemented and selftest-verified; live run returned exit `3` (no-auth/unavailable), 0 derivations, 0 new BIP39 words, exact endpoint/HTTP log in `review.md` §3.2 and `analyze/out/r7_replies.log`. No `found.txt` match; `todos.md` `#1` stays `[ ]`. L4 is descheduled with a recorded capability gap; Phase 5 (12! without duck pin) remains gated/skipped on an exact pinned 12-word set. Next owner: any future cook with authenticated read-only X access or a new contextual clue source; do not re-run R6-A..G, the 19 R6 passphrases, the A3b slice, or the three pinned-set 11! sweeps.
