@@ -48,6 +48,11 @@ if "--asr-worker" not in sys.argv:
 else:
     r5 = r6 = r7p = None
 
+from manifest_guard import (  # noqa: E402  (stdlib-only fail-closed manifest guard)
+    ManifestGuardError,
+    load_r1_r6_manifest,
+)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "analyze", "out", "r8")
 FOUND_FILE = os.path.join(OUT_DIR, "found.txt")
@@ -498,8 +503,12 @@ def main():
 
     # Conservative bounded verification of any BIP39 word surfaced by ASR.
     print("preloading 917,196-entropy zero-repeat manifest ...", flush=True)
-    seen, _prior, _s0, dt = r6.preload_prior_entropies()
-    cap_stats, cap_dt = r7p.capture_r6_entropies(seen)
+    try:
+        seen, _prior, _s0, dt, cap_stats, cap_dt = load_r1_r6_manifest(
+            label="R1-R6 manifest")
+    except ManifestGuardError as exc:
+        print(f"MANIFEST GUARD FAILURE (exit 2): {exc}", file=sys.stderr, flush=True)
+        return 2
     log["manifest"] = {"unique_entropies": len(seen), "preload_seconds": round(dt, 1),
                        "capture_seconds": round(cap_dt, 1), "capture_raw": cap_stats["raw"]}
     print(f"manifest={len(seen):,} unique entropies (preload {dt:.1f}s + "
