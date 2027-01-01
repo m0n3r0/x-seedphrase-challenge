@@ -1,0 +1,36 @@
+# Plan: solve-seedphrase-challenge
+
+Target: derive the 12 BIP39 English words hidden in `puzzle.jpg` / `puzzle_1200.jpg` that unlock
+Solana wallet `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`.
+
+Verification criterion (only success definition): BIP39 seed -> Ed25519 Solana keypair yields
+pubkey exactly equal to the target address. No partial/visual match counts as solved.
+Never commit raw seed phrases, private keys, or keypair files; never execute fund transfers.
+
+## Phases (priority order)
+
+1. **File-level triage** — hash/dimension/metadata comparison of both JPEGs, appended-data and
+   JPEG segment checks, LSB/color-channel stego screen. (Done: distinct images, 1280x1280 vs
+   1200x1200, no EXIF, LSB ~0.5 uniform.)
+2. **Direct visual inspection (Track A)** — use local VLM (`qwen2.5vl:3b`) on full image and
+   upscaled/cropped regions; describe scene, text, symbols, and any encoding hint. Generate
+   preprocessing variants (contrast, channels, edges, rotations, inversions) and re-inspect.
+3. **OCR sweep (Track A)** — EasyOCR + Tesseract across variants, character whitelists and
+   PSM modes; filter outputs against the 2048-word BIP39 wordlist; log all candidates.
+4. **Encoding/cipher hypotheses (Track A/B)** — test whether the visible text is a cipher
+   (Caesar/Atbash/Vigenere, word-search, rebus, leetspeak, anagram, index/grid mapping,
+   color-channel or rotation-ordered words), and whether `puzzle_1200.jpg` differs in content
+   (cropped/recompressed vs alternate rendition revealing different details).
+5. **Deterministic verification** — derive Ed25519 pubkey from candidate phrase via BIP39 +
+   SLIP-0010 (`m/44'/501'/0'/0'`, and Phantom's non-hardened `m/44'/501'/0'/0'` variants)
+   and compare to target. Only emit success on exact match.
+6. **Record & review** — write candidates/observations to `data/track-a-visual.md`, write
+   learnings to `brain/`, commit, and emit `stage_yield`.
+
+## Concrete attack hypotheses
+- H1: plain or stylized word list printed in the artwork (OCR + VLM crops).
+- H2: microtext / low-contrast / rotated / color-separated text (preprocessing + channel splits).
+- H3: visual cipher or rebus where the image supplies a key or reading order (VLM scene read +
+  systematic cipher sweep).
+- H4: hidden data in JPEG segments, appended bytes, or LSB planes (file triage).
+- H5: `puzzle_1200.jpg` is a second view/resolution serving as a clue or cleaner source.
