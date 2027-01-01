@@ -1,0 +1,10 @@
+# Python cache
+__pycache__/
+*.pyc
+.env
+
+# Image analysis artifacts
+analyze/out/
+
+# OS files
+.DS_Store
