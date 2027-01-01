@@ -37,3 +37,4 @@
 - [[learnings/seedphrase-challenge-round7-design]]
 - [[learnings/seedphrase-challenge-round7]]
 - [[learnings/seedphrase-challenge-round8]]
+- [[learnings/seedphrase-challenge-round7]] — Round 8 Phases 2–3 final record (§11)

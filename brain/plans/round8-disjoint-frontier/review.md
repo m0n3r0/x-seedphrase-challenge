@@ -305,3 +305,136 @@ Plus **G2** (duck pin ambiguous/contradicted), **G3** (not an exhausted set with
 | Match reported | Re-verify with `analyze/verify.py` exact equality; record redacted references only; set `todos.md` `#1` `[x]` only then; stop all |
 
 **Handoff:** the producing order for item 6 must complete stage 1 OCR, then dispatch integration/shortlist only from its filtered output. Item 7's R7-E stage 2 is in flight in `round7-stage1-sweep-recovery`; item 8 remains deferred behind that order's manifest preflight. No new order is opened by this review.
+
+---
+
+## 11. Round 8 Phase 6 — record, commit, deschedule (this stage)
+
+**Stage identity.** Order `round8-disjoint-frontier-execution`; this stage session `round8-disjoint-frontier-execution-2-execute-20270101-094659-d9ab63`; worktree `.worktrees/round8-disjoint-frontier-execution-2-execute` (branch `round8-disjoint-frontier-execution-2-execute`, base `d0ea0f8`); target `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`; `todos.md` `#1` remains `[ ]`. This is the record/handoff stage: **0 derivations, 0 sweeps, 0 media work, 0 ASR/OCR re-runs, no `sweep.sh`, no fund transfers, no credential purchase.** Phases 2 and 3 were executed by `round8-disjoint-frontier-execution-1-execute` (Phase 2 committed as `ddcfbc5`; Phase 3 committed as `9bcafcd` with `analyze/round8_everyframe_ocr.py` and the Phase 3 review append). This stage brings the Phase 3 script into the current worktree, consolidates both final statuses, records the handoff, and applies the explicit non-scheduling rules. No exact match was reported, so no `analyze/verify.py` re-run and no `todos.md` `#1` change were needed.
+
+### 11.1 Final status — Phase 2 (card-level red-string graph; committed `ddcfbc5`)
+
+**Status: COMPLETED / NEGATIVE — exit 0, 0 exact matches, 82 exact SLIP-0010 checks (82 derivations on the primary path), 0 bulk PBKDF2/Ed25519 derivations, 23.67 s** (review §8 rounds to 23.7 s). No OCR, ASR, media re-fetch, Hough re-run, 11!/12!, or `sweep.sh`; no `found.txt`.
+
+| Metric | Value |
+|---|---:|
+| Frames used | 24 cached scene-2 PNGs `s2_01.png`..`s2_24.png` (no download; scene 2 only) |
+| Cards expected / atlas | 14 / 14 (2x7 grid) |
+| Stable cards (>=4 frames) | 13 (`C08` unstable, presence 2) |
+| Unique / repeatable red-string edges | 31 / 25 (>=2 frames) |
+| Graph nodes / component | 12 / 1 component, largest 12 |
+| Degree histogram | deg 1×1, 2×1, 3×1, 4×4, 5×4, 8×1 |
+| G1 (>=12/14 stable cards) | PASS |
+| G2 (>=1 repeatable edge across >=2 frames) | PASS |
+| G3 (connected walk >=12 cards) | PASS |
+| Walks | C03 duck-pinned: 6 Hamiltonian + 2,000 DFS; C12 no-duck-pin: 5 Hamiltonian + 2,000 DFS; 4,002 unique (11 full / 3,991 partial); Eulerian 0 (>2 odd) |
+| Zero-repeat manifest | 917,196 unique 16-byte entropies (preload 9.17 s + capture 12.39 s; capture raw 7,642,424 / valid 477,151 / new 458,784) |
+| Candidates raw / checksum-valid | 2,978 / 161 |
+| Zero-repeat duplicates / exhausted duck-first | 0 / 79 |
+| Unique candidates | 82 |
+| Provenance (generated / unique) | C03 duck-pinned 79 / 0; C12 no-duck-pin 82 / 82 |
+| Exact checks / derivations | 82 / 82 (`analyze/verify.py`, `m/44'/501'/0'/0'`) |
+| Exact matches | 0 |
+| Result / seconds | `completed_negative` / 23.67 s |
+
+**Interpretation.** The 79 duck-pinned candidates were permutations of the three R7-exhausted 11! sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) with `w1=duck`; they were dropped by the mandatory exhausted-duck filter, not re-derived. The 82 unique candidates are non-duck-first orderings implied by highest-degree `C12` walks (10 core + one of `C09`/`C11` + inserted `C01`); they were absent from the 917,196-entropy manifest and from the exhausted duck-first 11! slices, and all 82 were checked exactly with 0 matches. `C01` (senior) is stable across 20 frames but incident to no repeatable red-string edge, so it is the single unknown position; the 12-word construction inserts it at 11 positions for duck-pinned walks and 12 for no-duck-pin walks. `C08` (cocktail shaker) is unstable (2 frames) and is not needed because `C09` (pineapple->fruit) and `C11` (sombrero->hat) supply the non-BIP39 slots. The 12 graph nodes are `C02,C03,C04,C05,C06,C07,C09,C10,C11,C12,C13,C14`.
+
+**Artifact / handoff.** `analyze/out/r8/redstring_graph.json` (gitignored, 4,001 bytes; present in the primary checkout and the execution-1 worktree, not in this worktree because gitignored outputs are not shared). The recovery order's R7-D1 stage MUST consume this artifact (frames, 14-card atlas, 25 repeatable edges, 12-node adjacency, walks, candidate provenance) and must NOT re-derive the graph or re-run the Hough pass. If the artifact is absent, re-run the exact §8 command (23.7 s) before any graph-based candidate work. Exit-code contract: 0 = completed/negative or budget-exhausted partial; 2 = premise failure (G1/G2/G3) or fatal input/dependency error; 4 = exact match (phrase written to gitignored `found.txt`, never committed).
+
+### 11.2 Final status — Phase 3 (every-frame OCR; committed as `9bcafcd`)
+
+**Status: COMPLETED / NEGATIVE — exit 0, 0 exact matches, 0 candidates, 0 exact checks, 0 derivations, 914.22 s total / 900.2 s OCR** (hard cap 900 s; the overshoot is one job-boundary granularity). 73 / 73 readable frames, 1,007 / 1,184 job slots ran, 247 token observations (221 strong), **10 distinct BIP39 words, 0 core-word observations, no 12-word pin, 0 candidates / 0 checksum-valid / 0 zero-repeat duplicates / 0 unique / 0 derivations**. No media re-fetch, no ASR, no DTMF/Morse/spectrogram, no Hough, no 11!/12!, no `sweep.sh`; no `found.txt`.
+
+**Precondition / duplication check (0 derivations).** Both cached MP4s were present and byte-identical to the copies the ASR order fetched (md5 pairs matched: `H0VkB2cHjIxNcHpl.mp4`, `fZdJXoKtF5CDgfdL.mp4`); tesseract 5.5.3 and easyocr/torch were importable. No existing every-frame OCR record: R6 used VLM quadrant crops only and R7-C C2 was designed but never executed, so this is not a duplicate. The Phase 2 artifact `analyze/out/r8/redstring_graph.json` existed (12-node adjacency, 25 repeatable edges, 11 full / 3,991 partial walks) but was **not consumed**: the candidate path needs a pin or exactly one new word, and neither held. If a pin had occurred, <=10 orders would have been regenerated deterministically from that adjacency (starts C03/C12, cap 2,000) and logged as regenerated, since the artifact stores counts rather than sequences.
+
+**Command (exact, as run).**
+```
+python3 analyze/round8_everyframe_ocr.py \
+  --media analyze/out/r7 --fps 1 --max-seconds 900 \
+  --out analyze/out/r8/everyframe_ocr.json
+```
+(`--selftest`: 17/17 logic assertions pass, 0 derivations, no media, exit 0.)
+
+**Frame sampling (no download).** `final_hint_1080p` 59.0 s / 24 fps / 1,416 frames -> 64 sampled timestamps (59 at 1 fps + 5 native keyframes); `hint1_1080p` 9.056 s / 24 fps / 217 frames -> 10 timestamps (9 + 1 keyframe). 74 timestamps total, **73 yielded readable frames**; all 73 were OCR'd. One timestamp produced no decodable frame (16 job slots for it, 14 of them in the skip accounting).
+
+**OCR coverage (budget-scheduled, 900.2 s).** Job priority: Tesseract primary (`gray_contrast`, `gray_otsu`, `lab_L`) every frame -> EasyOCR primary (`gray_contrast`, `gray_otsu`) -> Tesseract rest (`rot180`, `rot90`, `rot270`, `rgb_R/G/B`, `lab_a/b`, `gray_adapt`) -> EasyOCR rest (`rot180`, `lab_L`). 1,007 slots ran:
+
+| Engine | Variants run | Slots | Frames covered |
+|---|---|---:|---|
+| tesseract | `gray_contrast`, `gray_otsu`, `lab_L`, `rot180`, `rot90`, `rot270`, `rgb_R/G/B`, `lab_a/b` | 861 | 73 / 73 |
+| tesseract | `gray_adapt` | 58 | 58 / 73 |
+| easyocr | `gray_contrast`, `gray_otsu` | 146 | 73 / 73 |
+| easyocr | `rot180`, `lab_L` (secondary) | 0 | 0 / 74 |
+
+177 slots were not run: 148 EasyOCR secondary-variant slots (budget exhausted before tier 6), 16 `gray_adapt` slots (15 readable frames after the budget cutoff + 1 for the unreadable timestamp), and 13 remaining slots of the unreadable timestamp. **Partial coverage is recorded, not widened**: the plan forbids lowering thresholds or re-fetching to force coverage.
+
+**Tokens (word / obs-strong / timestamps / engines / variants / conf range).** All 247 observations are from `H0VkB2cHjIxNcHpl.mp4`; `hint1_1080p.mp4` produced **0 tokens at any confidence**. 221 observations meet the evidence floor (tesseract >=30, EasyOCR >=0.40); 26 are weaker repeats of the same words (no word is weak-only).
+
+| Word | Obs / strong | Timestamps (s) | Engines | Variants | Conf range |
+|---|---:|---|---|---:|---|
+| `hard` | 44 / 44 | 57, 58 | tesseract | 11 | 54–96 |
+| `okay` | 40 / 38 | 50–58 | easyocr, tesseract | 11 | 0.4–78 |
+| `near` | 36 / 36 | 20, 21, 23 | tesseract | 12 | 32–56 |
+| `follow` | 32 / 32 | 49–58 | easyocr, tesseract | 12 | 0.9–96 |
+| `any` | 24 / 12 | 16, 25 | tesseract | 12 | 11–60 |
+| `ill` | 23 / 11 | 49, 57 | tesseract | 12 | 0–34 |
+| `all` | 12 / 12 | 13 | tesseract | 12 | 44 |
+| `lend` | 12 / 12 | 34 | tesseract | 12 | 37 |
+| `age` | 12 / 12 | 34 | tesseract | 12 | 39 |
+| `wet` | 12 / 12 | 47 | tesseract | 12 | 64 |
+
+The concentrated 49–58 s text (`follow`, `okay`, `hard`, plus `ill`) is consistent with the R6-E monitor-banner vocabulary; `start`/`will` are not BIP39 words and were not tokenized. The 13/16/20–23/34/47 s hits are single-frame or few-frame occurrences. **Zero observations of any of the 11 core words** (`senior trophy duck alien horn key army menu cactus skate globe`) at any confidence, and zero of the three non-BIP39 substitutions (`fruit`/`mix`/`hat`).
+
+**New BIP39 words / pin status.** New words outside the known puzzle vocabulary (11 core + `fruit`/`mix`/`hat`): `age, all, any, follow, hard, ill, lend, near, okay, wet` — **10**, all real exact-BIP39 tokens with timestamps and confidences, but none is a core word and the set is not 11 core + 1. Pin status: `not_pinned` — 10 distinct evidenced words (<12), 0 core words, and >1 new word so the 12-word set is ambiguous rather than merely missing one slot. Per `phases.md` Phase 3, candidate expansion is **descheduled**: no 12-word pin and no single unambiguous new word, so the derivation budget was not spent on R6 vocabulary or a speculative 12th word. The <=10-order / <=2,048-completion path was not triggered, and no 11!/12! expansion was run (Phase 5 gate).
+
+**Ledger (raw / valid / unique / derivations / seconds / result).**
+
+| Metric | Value |
+|---|---:|
+| Candidate phrases raw | 0 |
+| Checksum-valid | 0 |
+| Zero-repeat duplicates | 0 |
+| Unique | 0 |
+| Exact SLIP-0010 checks / derivations | 0 / 0 |
+| OCR seconds / total seconds | 900.2 / 914.2 |
+| Result | `completed_negative` (exit 0) |
+
+**Interpretation / disjointness.** New modality (text detection) over new frame coverage (1 fps + native keyframes, both official videos), disjoint from R6's VLM quadrant audit, R7's DTMF/Morse/spectrogram pass, both Hough passes, and the active `round8-asr-audio` ASR modality (0 ASR work here). Because 0 phrases were emitted, 0 `(phrase, passphrase, path)` triples were created and the 917,196-entropy manifest was not loaded (no exact check -> no manifest capture, 0 derivations). No exact match; `todos.md` `#1` remains `[ ]`; no phrase/key/credential was written to git (`analyze/out/` is gitignored; `found.txt` was not created).
+
+**Capability gap vs completed negative.** The media/engine premise gate passed (cached MP4s + importable engines), so this is a completed negative, not a premise failure; the result is a **capability gap for pinning** — OCR yielded only ambiguous/weak tokens and no 12-word pin — not a reason to re-run. Do not re-run the same 900 s pass; do not treat the 10 words as a 12-word set; a later phase must not use them as core words. A later phase must not re-run the same engines/variants on the same two MP4s; a re-run needs a different modality/engine or new media.
+
+**Artifact / handoff.** Machine record: `analyze/out/r8/everyframe_ocr.json` (71,239 bytes; every token observation, per-frame engine/variant counts, evidence, pin status, construction and ledger), `everyframe_ocr.log` (807 bytes), `smoke.json` (14,690 bytes; selftest 17/17, 0 derivations, no media). Script: `analyze/round8_everyframe_ocr.py` (944 lines; committed in `9bcafcd` by the execution-1 stage and now present in this worktree). The 73-frame coverage is sufficient to close this pass as negative; a later phase MUST NOT re-run the same 900 s pass. If the set is re-pinned by another modality (ASR report, card graph), this artifact supplies the observed-word/negative evidence and the coverage matrix; the Phase 2 orders remain regenerable from `redstring_graph.json` adjacency. Next owner: Phase 4 stays parked until `round8-asr-audio` reports; Phase 5 stays gated (no exact 12-word pin).
+
+### 11.3 Handoff to the recovery order's R7-D1/D2 stage
+
+- **R7-D1 (card-level red-string graph):** consume `analyze/out/r8/redstring_graph.json` if it exists. It contains 24 frames, the 14-card atlas, 13 stable cards, 31 unique / 25 repeatable edges, the 12-node adjacency, degree histogram, 4,002 walks, candidate provenance, and the ledger (2,978 raw / 161 checksum-valid / 0 zero-repeat duplicates / 79 exhausted duck-first / 82 unique / 82 verified / 0 matches / 23.67 s). Use the adjacency to regenerate <=10 orders deterministically (starts C03/C12, cap 2,000) if a pin occurs, and log regenerated vs new. Do **NOT** re-derive the graph, re-run the Hough pass, or re-run the 24-frame accumulation. If the artifact is absent, re-run the exact §8 command (23.7 s) before any graph-based candidate work. The graph has no exact match; the 82 candidates are new relative to the manifest/exhausted slices but all 82 were checked and missed, so do not present them as uncovered coverage.
+- **R7-D2 (every-frame OCR):** consume `analyze/out/r8/everyframe_ocr.json` + `.log` + `smoke.json` if they exist. They record 73/73 frames, 1,007/1,184 jobs, 247/221 observations, 10 ambiguous new words, 0 core words, no pin, 0 candidates/checks/derivations, and 914.22 s. Use them as the negative/evidence baseline; do **NOT** re-run the 900 s OCR pass or the same engines/variants on the same two MP4s. If a later phase needs OCR, it must use a different modality/engine or new media and record why the existing artifact is insufficient. If the artifacts are absent, re-run the exact command from the execution-1 record (900 s cap; actual 914.22 s) before OCR-based candidate work, and commit the script.
+- The recovery stage must not re-run Phase 2/3, spend derivations on the 10 ambiguous OCR words, treat `C01` as pinned, or launch 12! on the unpinned set. The next unblocking action is a new pin record (>=12 independently evidenced words, the 12th by evidence rather than a 2048 completion / synonym / duplicate-tag guess) from OCR/reply/author/ASR; only then re-evaluate Phase 5 G1–G4.
+
+### 11.4 Explicit non-scheduling — Phase 4 (ASR integration)
+
+**Status: PARKED / DESCHEDULED.** The ASR report/executions yield **no trustworthy new BIP39 word or passphrase**. Two executions of the active `round8-asr-audio` order, both negative/capability gap: `round8-asr-audio-0-execute` hallucinated tokens `boring, game, have, this, water, what, you` (7), 803,000 derivations / 416.7 s; `round8-asr-audio-1-execute` hallucinated tokens `next, video, water, you` (4), 42,255 / 20.3 s. The union is 9 tokens, all Whisper music-hallucination artifacts; there is no intelligible speech, no genuine transcript-derived BIP39 word, and no new passphrase. 0 exact matches. No reproducible `asr_report.json` / new-word report exists in the artifacts; the record is the commits `c6a1b05` / `b701e85` and `brain/learnings/seedphrase-challenge-round8.md` §7.
+
+**Do not schedule Phase 4** until a reproducible report exists with >=1 exact BIP39 English word (not in the 11 core and not a known substitution) or a passphrase string not in the 19 R6 passphrases and not in the 25 French A3b passphrases, including the report path + engine/model + transcript or explicit negative. On that report, run `analyze/round8_integrate_asr.py --report <path> --verify-exact` (0 ASR, 0 media re-fetch), log the report path / engine / word-passphrase counts, and stop all on an exact match. If the report is negative or yields no new word/passphrase, keep it parked; do not re-run ASR or re-fetch media. The 9 hallucinated tokens are do-not-repeat for this engine/modality/audio; a re-run needs new audio, a different ASR engine/model family, or a new modality.
+
+### 11.5 Explicit non-scheduling — Phase 5 (conditional 12!)
+
+**Status: NOT SCHEDULED / GATED.** Phase 5 requires an **exact 12-word pin** (all 12 individually confirmed; the 12th resolved by evidence, not a 2048 completion, synonym, or duplicate-tag guess) **and** an ambiguous/contradicted duck pin. The exact pin does not exist: Phase 2 produced a 12-node graph but no exact 12-word set (`C01` is the single unknown position; the 11 core + 3 non-BIP39 cards are not a 12-word set), and Phase 3 produced 10 ambiguous new words with 0 core-word observations and `not_pinned`. Therefore **12! must never run on an unpinned set**; no 11!/12! was run in this stage.
+
+**Correct next action:** the `overview.md §5` bounded pinning sweep (<=2M phrases, <=300 s, Tier A only, 91 drop-2 subsets x up to 3 synonym/duplicate resolutions x 2,048 completions on the highest-evidence set(s)) or continued OCR/reply/author pinning. If a pin record later appears, re-evaluate G1–G4; on one of the three exhausted sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) require explicit acceptance of the disclosed 1/12 re-derivation (7,484,400 Tier-A + up to 780,000 Tier-B) before running `12! --pin none`; one set only, <=7,200 s, <=90,592,800 derivations. If the duck pin is solid and the set is not exhausted, the correct search is 11! with `w1=duck` on a non-exhausted pinned set, not 12!.
+
+**No 12!, no 11!, no 14-choose-12 Cartesian product, no unpinned sweep in this stage.**
+
+### 11.6 Commit / verify / deschedule actions
+
+- 0 derivations. `git status --short` and `git diff --check` were checked before commit; only `brain/plans/round8-disjoint-frontier/review.md`, `brain/learnings/seedphrase-challenge-round7.md`, `brain/index.md`, and `analyze/round8_everyframe_ocr.py` (script) are staged; no `data/`, `analyze/out/`, secrets, generated outputs, or `found.txt`. Commit messages: `feat(round8): add every-frame OCR script` (script) and `docs(round8): record phases 2-3 final results and phase 6 handoff` (review/learning/index). Merge latest `origin/main`; resolve only these own files; leave the root checkout clean. No phrase/key/credential is committed; `todos.md` `#1` remains `[ ]` because there is no exact pubkey equality. If a match is reported later, re-verify with `analyze/verify.py` exact 32-byte SLIP-0010 `m/44'/501'/0'/0'` equality, record redacted references only, set `#1` `[x]` only on exact equality, and stop all.
+- `stage_yield` is emitted for session `round8-disjoint-frontier-execution-2-execute-20270101-094659-d9ab63` with a one-line summary.
+
+### 11.7 Acceptance
+
+- [x] Phase 2 final status: completed negative, 0/82 exact, 82 derivations, 23.67 s, gates G1–G3 PASS, artifact handoff.
+- [x] Phase 3 final status: completed negative, 0/0 exact, 0 derivations, 914.22 s, 73/73 frames, 10 ambiguous new words, no pin, artifact/script handoff.
+- [x] Handoff to R7-D1/D2: consume `redstring_graph.json` / `everyframe_ocr.json`+log; no re-derivation/re-run.
+- [x] Phase 4 explicitly parked pending a reproducible ASR report with a trustworthy new word/passphrase.
+- [x] Phase 5 explicitly not scheduled: no exact 12-word pin; never 12! on an unpinned set.
+- [x] 0 derivations, no sweeps/media/ASR/OCR re-runs, no secrets; `todos.md` `#1` remains `[ ]`; `stage_yield` emitted.
