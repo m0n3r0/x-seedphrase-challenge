@@ -43,3 +43,4 @@
 - [[learnings/seedphrase-challenge-round7]] — Round 8 Phases 2–3 final record (§11)
 - [[learnings/seedphrase-challenge-manifest-guard]]
 - [[learnings/seedphrase-challenge-round8-pin-sweep]] — R8 bounded pinning sweep negative (backlog #1)
+- [[learnings/seedphrase-challenge-round9-schedule]] — R9 schedule dry-run: empty orders-next, #1/#5 gated
