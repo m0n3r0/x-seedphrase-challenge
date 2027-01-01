@@ -1,0 +1,322 @@
+# Round 7 (Stage 0) — Premise-Validated, Disjoint Paradigm Synthesis & Checksum-Accelerated Verification Plan
+
+Target wallet: `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`
+
+Status: **design complete; Stage 1 verification not yet run.** Round 6 Stage 1 is merged/committed
+(`ab3a392`): `4,924,128` zero-repeat derivations across 42 Solana modes and 19 passphrases -> **0 exact
+matches**. This document does **not** re-run that sweep. It defines genuinely new, disjoint Round 7
+families, their premise gates, budgets, and the Stage 1 execution order.
+
+Scope: design only in Stage 0. No seed phrases, private keys, or keypair files are committed; no fund
+transfers are run; `sweep.sh` is not executed. `todos.md` item `#1` stays `[ ]` until an exact pubkey
+match is verified.
+
+---
+
+## 0. Round 6 handoff verification (done in Stage 0)
+
+| Check | Result |
+|---|---|
+| `git log` head | `ab3a392 test(round6): add two-tier checksum-accelerated verification sweep` |
+| `data/round6-paradigm-shift.md` header | `4,924,128` zero-repeat derivations, 0 matches |
+| `analyze/round6_verify.py --self-test` | **42/42 distinct modes** (3 Tier-A + 18 other R5 + 21 new R6), all §4.3 vectors, zero-overlap tree parity, target not matched by the canonical test vector |
+| Prior-entropy preload | **458,412** 16-byte entropies (+1,042 Stage-0 probes) rebuilt in `9.10s`; `b2_prior=11,042` |
+| Canonical test-vector premise check | 3 valid phrases (12-word `abandon…about`, 12-word `legal winner…yellow`, 24-word repeat) x 6 passphrases (`""`, `TREAT`, `test`, `password`, `inno`, `1+7=8`) x 42 modes = **756 derivations, 0 hits**. The 12x `abandon` variant was rejected by the BIP39 checksum (not a valid mnemonic). |
+| R7 anchor vocabulary | 56 curated words checked against the BIP39 English list: **0 missing** |
+| Media re-fetch probe | `https://pbs.twimg.com/media/H0VkB2cHjIxNcHpl.mp4?name=orig` returned **404**; audio/OCR Stage 1 must use the fxtwitter/tweet media fallback and record the outcome |
+
+**Premise-validation result (negative):** the canonical BIP39 test vectors and the 24-word repeat are
+not the target seed, and the 12-word `abandon` entropy (`00…00`) is not it either. This is recorded
+as a negative, not a failure: it closes the "known test vector" premise and lets Stage 1 spend compute
+on the puzzle-derived paradigms.
+
+---
+
+## 1. Why a genuinely new paradigm is required
+
+Round 6 covered six corkboard/badge/banner/rebus/unordered families (`R6-A`, `R6-B`, `R6-C`,
+`R6-D`, `R6-E`, `R6-G`), 42 derivation modes, 19 non-empty passphrases, and two Stage-0 sanity
+probes. Combined with Rounds 1–5 and Stage 0, over **43.5M distinct Solana derivations** have
+returned zero matches. The do-not-repeat bounds are explicit in `data/round6-paradigm-shift.md §6.3`:
+
+- Do NOT repeat any of `R6-A`, `R6-B`, `R6-C`, `R6-D`, `R6-E`, `R6-G`;
+- do NOT repeat the 42 modes on the Tier-B1/B2 slices;
+- do NOT repeat the 19 non-empty passphrases on the Tier-B3 stratified slices.
+
+The documented remaining frontier is:
+
+1. **Unconstrained ordering of the exact 12-word set** — `11! ≈ 39.9M` permutations (`~2.5M`
+   checksum-valid) is tractable (~6 min on Tier A) once the exact 12-word set is pinned.
+2. **Final-hint video re-inspection** — the exact red-string graph, the **audio track** (speech/Morse/
+   spectrogram; Stage 0 audited visual frames only), and missing/misidentified non-obvious objects.
+3. **Non-English BIP39 wordlists** (the `humain` hint) or multi-word/contextual X reply clues.
+
+Round 7 addresses all three plus the Round-1 wallet funding/derivation link and premise validation.
+Families are disjoint at the **(phrase, passphrase, path)** level. Sharing vocabulary is allowed and
+expected; sharing a mechanism/rule with R6 is not.
+
+---
+
+## 2. Premise gates (record pass/fail before spending budget)
+
+| Gate | Premise | Evidence / check | If it fails |
+|---|---|---|---|
+| G1 | The target is derived from a valid BIP39 mnemonic (12 or 24 words, English unless stated) | Canonical vectors validate; 756-derivation premise check returns 0 hits; R6 self-test 42/42 | Stop; re-check the target/derivation stack before any family |
+| G2 | The 12-word set is drawn from the 14 corkboard cards / 7 puzzle badges + Hint-1 objects | 11 exact BIP39 corkboard cards + 3 non-BIP39/substitute cards; 4 author-confirmed words; OCR/audio may add words | Update the candidate set; do not run 11! on an unpinned set |
+| G3 | `"start with the duck"` pins word 1 = `duck` | Sticky note in `puzzle.jpg` (post-composited, PhEr 6.00) | Run 12! (479M raw / ~30M valid) instead of 11!, or drop the pin and score both |
+| G4 | The final-hint video has an audio stream worth transcribing | `ffprobe` on the re-fetched MP4 | Skip ASR; OCR-only branch; record the negative |
+| G5 | The 5-cipher tweet plaintext is not the seed (no confirmed word appears in it) | Token decode shows the tweet words; none of the 11 confirmed corkboard words occur | If a confirmed word appears, switch to direct word substitution (R4-style) before route ciphers |
+| G6 | The Round-1 wallet `2bdMuaNzZ17weJ3n5y8i88mo5CGsvXaBBEfn3pmc43PY` and the target may share a seed | Same funder `JfbazYjSvt6ZP1pGzPQjicemzpq4r6khwmFAGnq41Eb`, ~2h apart, Round-1 swept 8 min after funding | Treat as a probe only; a negative does not disprove a shared seed outside the candidate pool |
+
+---
+
+## 3. Round 7 families
+
+### R7-A — Premise validation, canonical BIP39 vectors, and passphrase expansion
+
+**Mechanism.**
+- A1: Canonical/famous BIP39 vectors as *candidates* (not just self-test parity): the 12-word
+  `abandon…about` vector (entropy `00…00`), the 12-word `legal winner…yellow` vector, and the valid
+  24-word repeat, each with `""`, `TREAT`, `test`, `password`, `inno`, `1+7=8`, across all 42 modes.
+  Already run: 756 derivations, 0 hits.
+- A2: Full-sentence/quote/numeric passphrases from the 4 official tweets and the final-hint video:
+  every sentence/line, plus `100`, `100 USDC`, `100usdc`, `2027`, `17.8`, `17800`, `1+7=8` variants,
+  `use your humain brain`, `good luck human`, `see you next year`, `start with the duck`,
+  `not the cat`, `It's going to be hard, but i'll be okay.`, etc. Applied to the top ~20k R6 phrases
+  (stratified across R6-A/E/B/C/D/G) x 3 primary Solana paths.
+- A3 (low priority, only if G1/G2 fail later): French BIP39 premise using the mnemonic package's
+  French wordlist and curated translations of the 11 anchors + 2048 completions. Documented, not
+  budgeted in the main run.
+
+**Budget:** A1 756 derivs (seconds); A2 ~20k phrases x ~40 passphrases x 3 paths ~2.4M derivs.
+Tier 1 bulk + Tier 2 on the top 5k.
+
+**Disjointness:** R6's 19 passphrases are short strings; A2 uses new full-sentence/quote/numeric
+strings, so every `(phrase, passphrase, path)` triple is new. The canonical vectors were used in R6
+only for mode parity/self-test, not as target candidates. No R6 family rule is reused.
+
+**Success/failure:** any exact match ends the order. A negative closes the "known vector / obvious
+passphrase" premise and proceeds to B–E.
+
+---
+
+### R7-B — The 5-cipher tweet as a ciphertext (route / Vigenere / Quagmire / numeric index stream)
+
+**Why not R4:** R4 decoded the 63 tokens and did *word substitution* (22 plaintext windows x 9 paths).
+The new move is to treat the raw token stream itself as a ciphertext/route and use the family sequence
+as key material, then run the 42-mode engine on any resulting sequences.
+
+**Parser (premise-checked).** Split the fenced raw block by lines then `/`; 63 tokens; classify each
+with the R4 decoders (binary/Morse/Braille/A1Z26/T9); R4 already validated 63/63 tokens. The family
+sequence is a 63-symbol string over `{B,M,R,A,T}`; per-family counts are 13/13/13/12/12.
+
+**Mechanisms.**
+- B1 Route grid: arrange tokens into a 5-column family grid; enumerate all 5! family orders x 8 routes
+  (row-major, column-major, serpentine, spiral, diagonals, reverse rows/columns). Concatenate and
+  extract every 12-word window plus position rules: every 5th token, prime positions, Fibonacci
+  positions, family-run starts, run lengths mod 2048, and the family sequence as a base-5 key mod 2048.
+- B2 Vigenere/Quagmire: use the 63-symbol family sequence as a repeating key (B/M/R/A/T -> 0–4,
+  5! renamings = 120 keys) against ciphertext sources: badge/equation/monitor numeric streams
+  (`1 3 4 5 6 9 12`, `1 7 8`, `17.8K`) and the 63 token values mod 2048. Decrypt mod 2048/26/13,
+  map to BIP39 words, form 12-word phrases. Quagmire variant: five family alphabets, keyword from
+  tweet words (`giveaway`, `verified`, `crypto`, `2027`), all 5! key orders.
+- B3 42-mode expansion on any new 12-word sequences; Tier 2 on the top 5k.
+
+**Budget:** ~0.3M derivs; Tier 1 + Tier 2 top 5k. Runtime is minutes.
+
+**Disjointness:** R4's 22 plaintext windows with 9 paths are not re-run with those 9 paths. R7-B
+produces new route/key/index sequences and uses the 42-mode engine; only the 42-mode *infrastructure*
+is shared. No R4/B/R6 mechanism rule is reused.
+
+**Success/failure:** a match ends the order. A negative supports G5 (the tweet is a red herring for
+direct substitution) but does not close the route/key hypothesis until B1–B3 are exhausted.
+
+---
+
+### R7-C — Final-hint video & CAM02: audio + exhaustive frame OCR
+
+**Media access.** The direct `pbs.twimg.com` MP4 URL returned 404 in Stage 0. Stage 1 must re-fetch
+via `api.fxtwitter.com/inno_sol/status/<id>` media or the tweet HTML fallback, record the exact URL
+/HTTP/dimensions, and if both fail, emit a explicit blocker rather than claiming audio was analyzed.
+
+**C1 Audio (new modality).**
+- `ffprobe` the re-fetched `H0VkB2cHjIxNcHpl.mp4` (59s) and `fZdJXoKtF5CDgfdL.mp4` (9s).
+- If an audio stream exists: extract WAV; transcribe with `openai-whisper` (torch 2.8.0 is installed;
+  base/small model) or Vosk if installed. If ASR is unavailable, fall back to spectral/DTMF/Morse/
+  tonal-burst analysis and report the missing dependency clearly (no silent crash).
+- Test any 12-word sequence from the transcript, the 11 confirmed corkboard words + 2048 completions
+  for any unknown slot, and transcript words as new passphrases.
+
+**C2 Exhaustive OCR (new sweep).**
+- EasyOCR (installed) + Tesseract on every 1s frame (59 + 9) and all keyframes at native 1080p;
+  variants: 2x upscale, grayscale/contrast, RGB/LAB channel split, rotations 0/90/180/270, threshold.
+- Filter to BIP39 words; log word/timestamp/confidence. Build candidate 12-word sequences from the
+  11 confirmed words + any newly found BIP39 word + 2048 completions across ~10 physical orders;
+  run 42 modes on the top 5k.
+- CAM02 (CCTV, 9s) gets the same every-frame OCR pass; R6's VLM quadrant audit is not a substitute
+  for OCR on every frame.
+
+**Premise gate:** `ffprobe` must show an audio stream for ASR; OCR must yield >=1 new BIP39 word not
+in the R6 vocabulary to justify the full candidate expansion. Otherwise skip/record and do not spend
+the Tier-2 budget.
+
+**Budget:** ~1M derivs; Tier 1 + Tier 2 top 5k; ASR ~70s of audio plus OCR passes.
+
+**Disjointness:** R6 audited frames with VLM/quadrants and did not extract audio or run every-frame
+OCR. New modalities and frame coverage; any shared words are vocabulary only.
+
+---
+
+### R7-D — Corkboard physical 2x7 grid, red-string graph, and full 11! permutations
+
+**D1 Physical/graph orders.**
+- Rebuild the 14-card 2x7 grid from the documented layout; generate row-major, column-major,
+  serpentine, spiral, pushpin-color, and interleaved top/bottom orders.
+- If the final-hint frame is available, reconstruct the exact red-string graph (nodes=cards, edges=
+  strings); generate Eulerian paths, DFS orders, and shortest paths from the Duck card / tag 3 /
+  the first card. Use the graph order as the word order.
+- For each order: 11 confirmed + 1 unknown with 2048 completions; drop-2 resolutions; the `1+7=8`
+  physical-position rule (card at physical position 8 / graph distance 8) as a new rule source.
+
+**D2 Exact 12-word set pinning.** Enumerate the full constraint space: 91 drop-2 subsets x synonym
+choices for the non-BIP39 cards (`pineapple`, `sombrero`, `cocktail shaker`) x duplicate-tag
+resolutions (`7`: army/shaker; `12`: skate/globe; missing `6` on key). Score each set by evidence
+(author-confirmed words, object co-occurrence, tag uniqueness). Take the top 3 sets.
+
+**D3 Full 11! for the pinned set(s).** With `w1=duck` pinned (G3), permute the remaining 11:
+39.9M raw -> ~2.5M checksum-valid -> 3 primary modes (~7.5M derivs, ~6 min/set). Three sets:
+~18 min. Then 42 modes on the top 20k permutations per set (~840k/set). Use a long-run cap
+(`--max-seconds 1800`) and a dedicated Tier-A fast path; this is the one family that needs more
+than the R6 280s guard.
+
+**Budget:** ~30M raw, ~10M valid, ~30–40 min on 10 cores; Tier 1 bulk + Tier 2.
+
+**Disjointness:** R6-A ran 12 `CORK_ORDERS`, 24 rotations, 66 swaps + 132 single moves, and 12-slot
+2048 completions; it did **not** run a full 11! permutation or the red-string graph. R7-D is the
+missing full permutation plus physical/graph orders. No R6-A rule is reused.
+
+**Success/failure:** a match ends the order. If the top 11! fails, the next logical step is 12!
+without the duck pin (only if the set remains pinned) or a re-pinned set from OCR/audio; do not
+restart from 14-choose-12.
+
+---
+
+### R7-E — Round-1 wallet `2bdMuaNzZ17weJ3n5y8i88mo5CGsvXaBBEfn3pmc43PY` funding/derivation link
+
+**E1 On-chain link (read-only).** Fetch the target's 13 incoming txs and the Round-1 wallet's txs;
+identify the funder `JfbazYjSvt6ZP1pGzPQjicemzpq4r6khwmFAGnq41Eb`, the 2026-12-31T11:06:57Z/11:13:03Z
+0.1 SOL transfers, the 11:21:26Z sweep, and the sweep destination. Check whether the target is the
+sweep destination or a child/change address; record the exact signatures/slots. This is evidence, not
+a key.
+
+**E2 Derivation index lattice (new paths).** For the top ~50k R6 phrases (stratified R6-A/E/B/C/D/G
++ prior R5 anchors), sweep:
+- `m/44'/501'/<account>'/0'/0'` for account 0..127;
+- `m/44'/501'/<account>'` (3-level) for account 0..127;
+- `m/44'/501'/0'/<change>/<address>` for change 0..31 x address 0..15.
+That is ~768 paths/phrase. 50k x 768 ~ 38.4M derivations with `passphrase=""`; Tier 2 on the top 5k
+x 768 x 5 new passphrases ~ 19.2M. These account/change/address indices are **new paths** — R6's
+42 modes used fixed indices (`0'`, `1'..5'`, `0'/1'/0'`, etc.), not a full lattice.
+
+**E3 If the Round-1 seed is recoverable from R1 logs**, test the target as a child/change of that
+seed; otherwise document that the link is unfunded and proceed without it.
+
+**Budget:** ~50M derivs, ~15 min; Tier 1 + Tier 2.
+
+**Disjointness:** R6's 42 modes do not include a full account/change/address lattice. R7-E is motivated
+by the two-wallet funding link and uses new paths; no `(phrase, path)` pair repeats.
+
+**Success/failure:** a match ends the order. A negative means the two wallets either have independent
+seeds or the target is not at a swept index from the candidate pool; next: trace the sweep destination
+on-chain, or expand the candidate pool, not the path lattice.
+
+---
+
+## 4. Disjointness audit
+
+Invariant: no `(phrase, passphrase, path)` triple may repeat across Rounds 1–7 or within R7. Shared
+vocabulary is allowed; shared mechanism/rule is not.
+
+| R6 do-not-repeat | R7 family | Relation |
+|---|---|---|
+| `R6-A` corkboard orders/rotations/swaps/single moves/12-slot completions | `R7-D` | New: full 11!, red-string graph, physical 2x7 orders. Same words, new mechanism. |
+| `R6-B` count pools/duplicate words | `R7-D`/`R7-E` | R7-D may reuse count words only inside the new 11! set; R7-E reuses phrases with new paths. |
+| `R6-C` wider badges/CAM-02 | `R7-C` | R7-C adds audio/every-frame OCR, not another badge-semantic sweep. |
+| `R6-D` rebus/length/letter rules | `R7-B` | R7-B is route/Vigenere/Quagmire on the raw tweet, not word substitution. |
+| `R6-E` banner/17.8K arithmetic | `R7-B`/`R7-A` | R7-B uses the family sequence/key, not the 17.8K index rule; R7-A uses new passphrases. |
+| `R6-G` spatial/lexical/length orderings | `R7-D` | R7-D is full 11! and graph orders, not another ordering heuristic. |
+| R6 Tier-B 42 modes on top 55k | `R7-A/B/C/D/E` | New phrases/passphrases/paths; the 42-mode engine is shared infrastructure, not a repeated slice. |
+| R6 19 non-empty passphrases on top 20,542 | `R7-A2` | New full-sentence/quote/numeric passphrases; new triples. |
+
+**Stage 1 combined-manifest guarantee:** before running any R7 family, regenerate the R6 family
+outputs in capture-only mode (iterate the generators with `tier_b_sink`, no PBKDF2/Ed25519) and add
+their 16-byte entropies to the 458,412 prior preload. This closes the gap that R6's 458,784 new
+entropies were not persisted. Then assert zero intersection on the first 10k R7 candidates per family
+and log the manifest size/time. The R6 `--self-test` and preload are the preflight.
+
+---
+
+## 5. Stage 1 execution plan (single sequential order)
+
+1. **Preflight (<2 min):** R6 self-test 42/42; rebuild preload 458,412; capture-only R6 manifest;
+   re-fetch videos/ffprobe; check ASR/OCR dependencies; record media URLs/HTTP.
+2. **R7-A premise (seconds):** canonical vectors + A2 passphrase expansion. Stop on match.
+3. **R7-B tweet ciphertext (minutes):** B1 route/index, B2 Vigenere/Quagmire, B3 42 modes. Stop on match.
+4. **R7-C audio/OCR (10–20 min):** C1 ASR/spectral, C2 every-frame OCR; gate on new BIP39 word.
+   Stop on match.
+5. **R7-D physical/graph + 11! (30–40 min, long cap 1800s):** D1 orders, D2 set pinning, D3 11! for
+   top set(s), 42 modes on top 20k. Stop on match.
+6. **R7-E index lattice (~15 min):** E1 on-chain link, E2 account/change/address sweep, E3 seed
+   recovery if available. Stop on match.
+7. **R7-F (optional, only if A2 is split into a separate order):** any remaining passphrase/language
+   premise (e.g., French wordlist). Stop on match.
+
+Each family logs `raw / checksum-valid / unique / derivations / seconds / result` and appends to
+`data/round7-paradigm-shift.md`. The runner enforces the combined manifest, the 42-mode self-test,
+and a hard deadline; it stops immediately on an exact target match. Total target: ~60–90 min on
+10 cores, with D/E allowed a longer cap; if a gate fails, skip that family and continue.
+
+---
+
+## 6. What a negative proves (and the next R8 move)
+
+- **A negative:** canonical vectors/famous phrases and full-sentence/numeric passphrases are not the
+  seed. Next: keep A2's passphrase list for Tier 2, move to B.
+- **B negative:** the tweet is a red herring for direct substitution; route/Vigenere/Quagmire/index
+  rules did not yield the seed. Next: C (audio/OCR) and D (11!), not another R4-style substitution.
+- **C negative:** no hidden audio or every-frame OCR text; the video is visual-only for this puzzle.
+  Next: D and E; drop the audio lead.
+- **D negative:** the pinned 11 + 1 set with `w1=duck` is not the seed in any order. Next: 12!
+  without the duck pin (set still pinned), or re-pin from C/OCR; do not restart 14-choose-12.
+- **E negative:** the two wallets do not share a seed from the candidate pool, or the target is not
+  at a swept account/change/address. Next: trace the Round-1 sweep destination on-chain and expand
+  the candidate pool, not the path lattice.
+- **Any match:** exact pubkey equality is the only success definition; record the phrase/passphrase/
+  path, update `todos.md` `#1` to `[x]`, and commit the evidence without secrets.
+
+---
+
+## 7. Do-not-repeat bounds for R8
+
+- Do not re-run R6-A..R6-G, the R6 Tier-B1/B2 slices, or the 19 R6 passphrases.
+- Do not re-run R7-A..E mechanisms after their documented negatives; reuse only the 42-mode engine
+  and checksum pre-filter on new candidates.
+- After R7-D's 11!, the next logical expansion is 12! without the duck pin only if the set is still
+  pinned; otherwise re-pin from new evidence.
+- After R7-E, expand the on-chain trace/candidate pool, not the path lattice.
+- Keep the combined R6+R7 entropy manifest for any R8 run.
+
+---
+
+## 8. Stage 0 acceptance checklist
+
+- [x] Round 6 handoff verified (`ab3a392`, 4,924,128/0, R6 self-test 42/42, preload 458,412).
+- [x] Premise check run: 3 valid canonical vectors x 6 passphrases x 42 modes = 756 derivs, 0 hits;
+      invalid 12x `abandon` rejected by checksum.
+- [x] R7 anchor vocabulary checked: 56/56 words in BIP39.
+- [x] Five core families (A–E) plus an optional F passphrase/language premise defined, each with
+      premise gates, mechanisms, budgets, and disjointness vs R6-A..R6-G.
+- [x] Disjointness audit + Stage 1 combined-manifest plan written.
+- [ ] Stage 1 verification run (next order/stage): implement/execute R7-A..E, log results, stop on
+      exact match, update `todos.md` only then.
+- [x] `brain/learnings/seedphrase-challenge-round7-design.md` + `brain/index.md` update + commit.

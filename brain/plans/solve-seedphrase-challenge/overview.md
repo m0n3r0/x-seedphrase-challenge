@@ -34,3 +34,19 @@ Never commit raw seed phrases, private keys, or keypair files; never execute fun
   systematic cipher sweep).
 - H4: hidden data in JPEG segments, appended bytes, or LSB planes (file triage).
 - H5: `puzzle_1200.jpg` is a second view/resolution serving as a clue or cleaner source.
+
+## Round 7 — Stage 0 design (done) -> Stage 1 verify (next)
+
+- **Stage 0 (this order):** repo path `data/round7-paradigm-shift.md` — premise gates G1–G6, five disjoint families (`R7-A` canonical
+  vectors/passphrase expansion, `R7-B` 5-cipher tweet as route/Vigenere/Quagmire/numeric index
+  stream, `R7-C` final-hint audio + every-frame OCR, `R7-D` corkboard physical 2x7 grid/red-string
+  graph/full 11!, `R7-E` Round-1 wallet funding/derivation index lattice), plus an optional `R7-F`
+  language/passphrase premise. Includes a disjointness audit and the Stage 1 combined R6+R7
+  entropy-manifest plan. Round 6 Stage 1 is `ab3a392` (4,924,128 derivations, 0 matches) and is
+  not re-run.
+- **Stage 1 (next sequential stage):** implement/execute `R7-A..E` with the 42-mode checksum engine,
+  stop on the first exact pubkey match, log raw/valid/unique/derivations/time per family, and append
+  results to `data/round7-paradigm-shift.md`. No review stage; the verifier is self-tested across
+  42 modes. Do not start R8 until Stage 1 completes.
+- **Scheduling rule:** one plan at a time. This plan's remaining work is a single sequential
+  2-stage order (design, then verify). Backlog `#1` stays `[ ]` until an exact match is verified.
