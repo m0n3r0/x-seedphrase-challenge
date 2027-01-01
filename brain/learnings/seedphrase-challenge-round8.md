@@ -99,3 +99,13 @@ proved the generator + exact single-path worker finds it (`raw=48, valid=1`).
   with explicit capability-gap exit 3 and 0 derivations.
 - `analyze/out/r8/{asr_result.json,transcripts.json}` — gitignored logs;
   `found.txt` written only on an exact match (absent).
+
+---
+
+## 7. 1-execute reproduction (order `round8-asr-audio-1-execute`, session `round8-asr-audio-1-execute-20270101-092058-528866`)
+
+The §5 record was produced by the prior `round8-asr-audio-0-execute` run. This order re-ran the same pass end-to-end to verify it and produced a fresh, independently sampled transcript. Result: **negative / capability gap, 0 exact matches** — 235.8 s wall; manifest 917,196 (preload 9.0 s + capture 12.2 s; capture raw 7,642,424); sweep 169,152 raw / 42,255 checksum-valid / 42,255 unique / 42,255 derivations / 20.3 s; 0 matches. New words this run: `next, video, water, you` (4); the prior run's were `boring, game, have, this, water, what, you` (7); union 9, all Whisper-hallucination artifacts.
+
+**Learning — the hallucinated token set is not run-stable.** The two executions produced different repeated sentences (`I'm not going to do it.` / `You're going to be in the next video.` vs the prior `I'm going to have to go.` / `I'm going to go get the dog.`) while sharing the artifact class and `I'm going to get some water.`. A single ASR sample cannot enumerate the hallucination space; the correct protocol is to check whatever tokens each run surfaces and treat the absence of a genuine transcript as the capability gap, not to chase a fixed 7-word list.
+
+**Updated do-not-repeat:** the union of both samples — `{boring, game, have, this, water, what, you, next, video}` — is do-not-repeat for this engine/modality/audio. Do not re-run the ASR pass or either expansion; a re-run needs new audio, a different ASR engine/model family, or a new modality.

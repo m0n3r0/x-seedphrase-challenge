@@ -174,3 +174,39 @@ are different searches with their own budgets.
   0 tokens, 0 new BIP39 words, 0 derivations, exit 3. The verification
   path (exact SLIP-0010 `m/44'/501'/0'/0'` only, capture-only 917,196-entropy
   zero-repeat manifest) is selftest-verified and ready if auth/new words appear.
+
+---
+
+## 10. Round 8 ASR execution (order `round8-asr-audio-1-execute`, session `round8-asr-audio-1-execute-20270101-092058-528866`)
+
+**Status: NEGATIVE / CAPABILITY GAP — 0 exact matches.** The §6.4-carved-out new-modality ASR pass was run end-to-end on both official videos: media re-fetch, ffprobe, 16 kHz mono extraction, faster-whisper 1.2.1 + ctranslate2 4.9.5 (`base` + `small`, int8 CPU, beam 5, VAD off, auto + forced-English permissive thresholds), exact BIP39 token filter, and a bounded zero-repeat exact SLIP-0010 `m/44'/501'/0'/0'` sweep. Total wall 235.8 s; sweep 42,255 derivations; 0 matches. `todos.md` `#1` stays `[ ]` (no exact pubkey equality).
+
+**Media re-fetch / audio (exact endpoints and HTTP):**
+
+| Video | Tweet | Endpoint | HTTP | Bytes | ffprobe audio |
+|---|---|---|---|---:|---|
+| `H0VkB2cHjIxNcHpl.mp4` (59.0 s) | `2138698716211257439` | `https://api.fxtwitter.com/inno_sol/status/2138698716211257439` | 200 | 12,053 (JSON) | AAC 48 kHz stereo, 128 kb/s, 59.000 s |
+| same | same | `https://video.twimg.com/amplify_video/2138698485121642496/vid/avc1/1920x1080/H0VkB2cHjIxNcHpl.mp4?tag=29` | 200 | 23,973,286 | WAV 1,888,078 B (16 kHz mono) |
+| `fZdJXoKtF5CDgfdL.mp4` (9.056 s) | `2138682599203639712` | `https://api.fxtwitter.com/inno_sol/status/2138682599203639712` | 200 | 8,798 (JSON) | AAC 32 kHz stereo, 128 kb/s, 9.056 s |
+| same | same | `https://video.twimg.com/amplify_video/2138682499060432897/vid/avc1/1920x1080/fZdJXoKtF5CDgfdL.mp4?tag=29` | 200 | 2,817,001 | WAV 289,870 B (16 kHz mono) |
+
+**ASR transcript outcome (no intelligible speech).** All 8 model/mode/video runs returned only interjections or repeated Whisper hallucinations at `no_speech_prob` 0.525–0.878 and language probability 0.337–0.528 (forced-English runs pinned `en` at 1.0 but repeated one sentence every 2 s with identical `avg_logprob`): base auto `I did it.` / `You`; base forced `I'm not going to do it.` ×14, `Oh`, `You're going to be in the next video.`; small auto `Oh` / `Oh`; small forced `I'm going to get some water.` ×13, `You`; 9 s video `Mm.` / `Uh.` / `Mm-hmm.` / `嗯`. This is the same music/noise hallucination class as the prior 0-execute run, whose sample was `I'm going to have to go.` ×14, `I'm going to get some water.` ×13, `I'm going to go get the dog.` ×13 plus `This game is so boring.` — the exact hallucinated sentence set is not stable across runs, so only the artifact class is reproducible, not the token list.
+
+**New BIP39 words (this run):** `next, video, water, you` — 4 words, all from hallucinated segments. The prior run's 7 words were `boring, game, have, this, water, what, you`; the union of both samples is 9 words, every one an artifact. No genuine speech-derived BIP39 word exists in either sample.
+
+**Bounded verification:**
+
+| Stage | Raw | Checksum-valid | Unique | Derivations | Seconds | Result |
+|---|---:|---:|---:|---:|---:|---|
+| Capture-only zero-repeat manifest | 7,642,424 | 477,151 | 917,196 total | 0 | 21.2 (preload 9.0 + capture 12.2) | complete |
+| ASR candidate expansion (4 new words) | 169,152 | 42,255 | 42,255 | 42,255 | 20.3 | 0 exact matches |
+
+The script's `valid` is already post-manifest-dedup, so `valid == unique == derivations` here (the 11! engines log a separate pre-dedup valid count). Selftest passed before the run (`SELFTEST OK: exact SLIP-0010 ... match (raw=48, valid=1, new_word=accuse)`).
+
+**Do-not-repeat bound:** do not re-run this ASR pass (faster-whisper `base`/`small` on the two 16 kHz mono WAVs) or the bounded expansion on `{next, video, water, you}`; the prior run's `{boring, game, have, this, water, what, you}` expansion is also exhausted. A re-run needs new audio, a different ASR engine/model family, or a new modality. The two executions together cover 9 distinct hallucinated BIP39 tokens; all are artifacts.
+
+**Remaining gated/deferred leads (unchanged):**
+- Phase 5 (12! without duck pin) remains **NOT scheduled**: it needs an exact pinned 12-word set; §6.4 exhausts the three synonym-resolved 11! sets with `w1=duck`, and 12! on an unpinned set would duplicate R6-A.
+- L4 remains blocked on authenticated X read access (no bearer; `api.fxtwitter.com/.../replies` is parent-only).
+- L3 is closed (language-list-wide A3a premise failure; A3b 1,500,000 derivations, 0 matches).
+- R7-E E2 (top ~50k R6 phrases × ~768 account/change/address paths, ~50M derivations, ~15 min) is deferred until the orphan duplicate 11! sweep frees ~9 cores; this ASR pass used 2 workers to avoid competing with it.

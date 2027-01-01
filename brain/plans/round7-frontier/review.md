@@ -132,3 +132,19 @@ Parallelization note: no CPU-heavy sweeps should be launched while the orphan du
 - [ ] The 14-card pool and 7-badge set are recorded exactly; 11!/12! arithmetic is explicit; the unpinned-set fallback is explicit.
 - [ ] Only `brain/plans/round7-frontier/*` and `brain/plans/index.md` are committed; no `data/` or `analyze/` modifications; no secrets.
 - [ ] `stage_yield` emitted for session `1-0-task-20270101-071648-ed1816`.
+
+---
+
+## 7. Round 8 ASR execution record (order `round8-asr-audio-1-execute`, session `round8-asr-audio-1-execute-20270101-092058-528866`)
+
+**Status: NEGATIVE / CAPABILITY GAP — 0 exact matches.** The ASR order ran the §6.4 new-modality pass end-to-end: re-fetch both official videos via `api.fxtwitter.com` (HTTP 200; 12,053 B / 8,798 B JSON), download the 1080p MP4s (HTTP 200; 23,973,286 B / 2,817,001 B), ffprobe the AAC audio (48 kHz stereo 59.000 s; 32 kHz stereo 9.056 s), extract 16 kHz mono WAVs (1,888,078 B / 289,870 B), transcribe with faster-whisper 1.2.1 + ctranslate2 4.9.5 (`base` + `small`, int8, beam 5, VAD off, auto + forced-en), filter exact BIP39 tokens, and run a bounded zero-repeat expansion against the 917,196-entropy manifest. Total wall 235.8 s; manifest 21.2 s (preload 9.0 + capture 12.2); sweep 20.3 s; **169,152 raw / 42,255 checksum-valid / 42,255 unique / 42,255 derivations; 0 exact `m/44'/501'/0'/0'` matches**. Selftest passed (`raw=48, valid=1`).
+
+**Transcript outcome:** no intelligible speech. All 8 runs produced only interjections or repeated Whisper hallucinations (`no_speech_prob` 0.525–0.878; language p 0.337–0.528, forced-en pinned `en` at 1.0 with repeated sentences at identical `avg_logprob`): base auto `I did it.` / `You`; base forced `I'm not going to do it.` ×14, `Oh`, `You're going to be in the next video.`; small auto `Oh` / `Oh`; small forced `I'm going to get some water.` ×13, `You`; 9 s `Mm.` / `Uh.` / `Mm-hmm.` / `嗯`. The prior 0-execute run's sample was the same hallucination class (`I'm going to have to go.` ×14, `I'm going to get some water.` ×13, `I'm going to go get the dog.` ×13, `This game is so boring.`); the exact sentence set is not run-stable, so only the artifact class is reproducible.
+
+**New BIP39 words:** this run `next, video, water, you` (4, all artifacts); prior run `boring, game, have, this, water, what, you` (7, all artifacts); union 9, all artifacts. No genuine speech-derived word in either sample.
+
+**Do-not-repeat:** do not re-run this ASR pass or either expansion (`{next, video, water, you}` and the prior 7-word set). A re-run needs new audio, a different ASR engine/model family, or a new modality.
+
+**Remaining gated/deferred leads:** Phase 5 (12! without duck pin) remains **NOT scheduled** (needs an exact pinned 12-word set; §6.4 exhausts the three synonym-resolved 11! sets with `w1=duck`; unpinned 12! would duplicate R6-A). L4 remains blocked on authenticated X read access. L3 is closed. R7-E E2 (~50M-derivation path lattice, ~15 min) is deferred until the orphan duplicate 11! sweep frees ~9 cores; this ASR pass used 2 workers.
+
+**Handoff:** `todos.md` `#1` stays `[ ]`; `analyze/out/r8/asr_result.json` and `transcripts.json` are gitignored evidence; no `found.txt`. The ASR modality is recorded as a capability gap for speech content (no intelligible speech), not as a solved lead.
