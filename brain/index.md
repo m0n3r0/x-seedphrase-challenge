@@ -27,3 +27,4 @@
 - [[learnings/seedphrase-challenge-badges]]
 - [[learnings/independent-review-backends]]
 - [[learnings/seedphrase-challenge-verification]]
+- [[learnings/seedphrase-challenge-consolidation]]

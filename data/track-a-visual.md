@@ -140,3 +140,80 @@ The searched space covered BIP39 index/arithmetic orderings and object-word phra
 under the phase-4 partial mapping and exact badge census. A solution requires either the 5
 missing badge numbers/objects or a different encoding not yet identified; do not repeat the
 families above in the next round.
+
+## Phase 6 — consolidated record & review
+
+**Result: NOT SOLVED.** The target pubkey
+`6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` was **not matched** by any candidate phrase.
+No secret key, seed phrase, or keypair file was recovered or committed; no funds were transferred.
+The only success criterion is an exact BIP39 -> SLIP-0010 Ed25519 pubkey match, and none occurred.
+
+### Verified observations (consensus across Track A and independent reviews)
+Sources: this file, `data/independent-review.md` (4 backends: qwen2.5vl:3b, gemma3:4b,
+EasyOCR, Tesseract), `data/independent-review-opencode.md` (opencode-driven VLM probes).
+- Both JPEGs are the same scene (1280x1280 vs 1200x1200, mean abs pixel diff 1.34/255);
+ _file-level stego is ruled out_ (no EXIF/XMP/COM/trailing bytes, pixel LSB ~0.50,
+  DCT AC LSB printable ratio 0.087). No BIP39 words are printed as text anywhere.
+- Sticky notes (verbatim, all backends): `start with the duck` (pink), `not the cat` (cabinet),
+  `1 + 7 = 8` (yellow). Monitor tweet overlay is background (`@inno_sol`, `your solana quant`,
+  `It's going to be hard, but I'll be okay`).
+- Exactly **7** white circular number badges exist by deterministic detection: `1, 3, 4, 5, 6, 9, 12`.
+ Digits 2, 7, 8, 10, 11 are absent in that style. Independent review's digit probes instead found
+  `{2, 3, 4, 5, 6, 9, 12}` (missed badge 1, treated `2 @ (675,933)` as a digit-like coin);
+  intersection `{3, 4, 5, 6, 9, 12}`, with `1` vs `2` as the one unresolved marker conflict.
+- Adjacent-object readings disagree between models and with Track A (e.g. `5`: pineapple vs book;
+  `4`: panda vs cat/pillow/earphones; `9`: shoe/sock vs cactus/feather; `6`: computer case vs
+  scissors). Several adjacent objects (`pineapple`, `plant`, `computer`, `feather`, `sneaker`,
+  `bottle`) are **not** in the BIP39 English wordlist, so literal object naming cannot be assumed.
+- README states "No passphrase", so empty passphrase is primary; `analyze/verify.py` remains the
+  authoritative deterministic verifier (SLIP-0010 ed25519 test vector 1 cross-checked).
+
+### Consolidated negative results (exact-match only)
+| Source | Space checked | Result |
+|---|---|---|
+| `analyze/verify.py` CLI | 6 canonical index/step-7 phrases | MISMATCH |
+| `data/independent-review.md` | 124,416 consensus-backed combinations x 2 paths + representative phrases | MISMATCH |
+| `data/independent-review-opencode.md` | 4 gemma3:4b / partial-mapping 12-word phrases (derived pubkeys logged there) | MISMATCH |
+| `analyze/phase5_verify.py` | 16,880,115 derivations over ~1.77M phrases, 9 paths, 9 image-hinted passphrases on the small family | MISMATCH |
+| `analyze/search.py` | 160,000 phase-4 candidates x 3 passphrases x 4 paths | MISMATCH |
+| Aborted unbounded census variant | >1.2M phrases (345M-space, 600s timeout) | aborted, no match |
+
+Searched and ruled out: all 12-word consecutive BIP39 windows fwd/rev; arithmetic progressions
+from `duck` (step ±1..±2047) and small-start ±1..±29; BIP39 indices 1..12 and 12..1;
+step-7 permutations from 1 and from duck@9; 640k phase-4 partial-mapping object phrases x 4
+orders; 960k exact-census object phrases x 3 variants x 2 step-7 orders. Do **not** repeat
+these families in the next round.
+
+### Remaining unknowns
+1. The 5 missing badge numbers (2, 7, 8, 10, 11) and whether `2 @ (675,933)` is a badge or
+   a coin-like object; the badge-1 vs badge-2 conflict between reviews.
+2. A reliable object -> BIP39 word naming rule (synonym/category/wordlist substitution) for
+   non-BIP39 objects such as pineapple, computer, plant, feather, sneaker.
+3. The meaning of `1 + 7 = 8`: step-7 permutation, BIP39 word-index arithmetic, an
+   8-word sequence, or a true statement confirming a counting rule.
+4. Which duck `start with the duck` refers to (pink note has an unnumbered duck; a rubber duck
+   sits near badge 9; badge 1 sits on framed art by a parrot), and whether `not the cat` only
+   excludes a decoy.
+
+### Highest-value next hypotheses (ordered)
+1. **Resolve the marker census conclusively.** Calibrate a digit-glyph template/classifier on the
+   7 confirmed badges and scan the full image at native resolution (including `puzzle_1200.jpg`
+   unscaled) for alternate-style / occluded / smaller markers, specifically adjudicating
+   `2 @ (675,933)` and the absence of 7, 8, 10, 11. Without the 1..12 mapping, word-order
+   search remains underdetermined.
+2. **Establish the object -> BIP39 naming rule before searching.** Use a wordlist-constrained
+   canonical mapping (synonym/category/substring) for every numbered object, cross-checked by
+   two VLMs on <=6-candidate probes; then search only that mapping rather than 20-word pools.
+   The `5`=pineapple vs book conflict is the sharpest single discriminator.
+3. **New `1+7=8` interpretations not yet covered by phase 5:** (a) BIP39 word-index relation
+   `index(word8) = index(word1) + index(word7)` as a filter over scene-object phrases;
+   (b) reading 1, 7, 8 as BIP39 word indices (`ability`, `abstract`, `absurd`, 0-based) or
+   1-based (`abandon`, `balance`, `banana`) as literal clue words; (c) an 8-word sequence
+   starting with duck rather than a 12-word step-7 permutation.
+4. **Letter/constraint-based word search (M5).** qwen's alternative reading — `start with the duck`
+   = first word starts with `d`, `not the cat` = second word does not start with `c` — combined
+   with BIP39 scene-object vocabulary and independent `analyze/verify.py` checking. This is a
+   distinct mechanism from the object-number mapping and has not been swept.
+5. **Path/passphrase check on any new candidate family.** README says no passphrase, so test
+   `""` first, then the 9 paths in `analyze/phase5_verify.py` plus image-hinted passphrases
+   only for small bounded families.
