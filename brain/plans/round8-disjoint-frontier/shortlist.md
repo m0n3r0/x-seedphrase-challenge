@@ -255,4 +255,13 @@ None is re-queued. R7-E/Stage-1 remains owned only by the recovery order's stage
 - No `analyze/verify.py` run: there was no candidate phrase (0 candidates / 0 exact checks / 0 derivations). The only exact checks in the folded record are the prior 82 (0 matches) and the 11! runs (0 matches), both already recorded and not re-run.
 - No media re-fetch, no ASR/OCR re-run, no `sweep.sh`, no fund transfers.
 
-**Commit:** `docs(round8): record OCR/ASR/reply shortlist for backlog 6` — plan-only, 0 derivations.
+## Handoff — #6 complete as a ranked shortlist (6-1-execute)
+
+- #6 is complete as a **ranked shortlist, not a pin**. The 12-word set remains unpinned; #5 stays GATED/NO-GO; do not dispatch 12!/11!; `todos.md` #1 remains `[ ]`.
+- Ownership: #7 R7-E is owned by `round7-stage1-sweep-recovery` stage 2 (pending) — not duplicated here. #8 manifest is in use by that order's sweep — not rebuilt/re-edited. #10 independent gating review is complete (`da434a5`/`b701e85`/`review.md` §9–10). #1 is in flight across the recovery and R8 orders.
+- This handoff supersedes the §8 ledger wording from 6-0-execute on R7-E ownership: the recovery order's stage 2 (R7-E, new Round-1 wallet-link scope) is pending; `dbcf3e4` is the old R7-E path-lattice record, not that stage. The stale `round7-paradigm-shift-1-execute` worktree has no missing content (code blobs identical to main; logs superseded by `62c5f2d`/`d6c6f1a`) but is not an ancestor and was not deleted.
+- Failed-order disposition (the four archived failures): do not re-queue any; record why — order "2" Independent review -> committed `aaf6b30` (`data/independent-review.md` + `brain/learnings/independent-review-backends.md`); `round7-paradigm-shift` -> recovered by `round7-stage1-sweep-recovery` stages 0–3 (R7-A2/B completed, R7-D1/D2 in flight, R7-E/handoff pending); `round7-unclaimed-frontier` -> L3 already exhausted by `6cd326b`, 0-derivation no-op; `round8-asr-audio` -> ASR negative recorded in `c6a1b05`/learnings §7 and review §9, with the 9-token do-not-repeat union. Re-queueing would duplicate or repeat a do-not-repeat pass.
+- #9 ledger check and postmortem: see `brain/learnings/noodle-recovery-postmortem.md` (committed with this handoff). Root clean; no failed-order worktree merge pending; none re-queued.
+- No exact-match claim, no 11!/12!/C(14,12) run, no secrets, no #1 [x].
+
+**Commit:** `docs(round8): record OCR/ASR/reply shortlist for backlog 6` (6-0-execute); follow-up: `docs(noodle): recovery postmortem and no-requeue disposition for failed orders`.

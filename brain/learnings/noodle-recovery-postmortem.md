@@ -1,0 +1,62 @@
+# #9 — Noodle recovery ledger check and merge-failure postmortem
+
+**Status:** COMPLETE / ledger-only. 0 derivations, 0 sweeps, 0 media/ASR/OCR work, no re-queue, no merge attempted. Read-only check of `.noodle/orders.json` and `.noodle/loop-events.ndjson`; no edits to `.noodle/`, no secrets, no order dispatch.
+**Order/session:** `6-1-execute` · branch `6-1-execute` · base `9287aff` (root `main` at the shortlist commit; `origin/main` at `d0ea0f8`).
+**Target:** `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` · `todos.md` #1 remains `[ ]`.
+
+## 1. Failure causes observed in the ledger
+
+| Order / stage | Event | Reason (ledger text) | Recorded cause / resolution |
+|---|---|---|---|
+| Order 2 — Independent review (stage 0) | `stage.failed` seq 39; `order.failed` seq 40; 04:08:13Z | `merge check: exit status 128` | Merge pre-check exit 128; the ledger records no deeper reason. Resolved by commit `aaf6b30` (`review: independent multi-backend analysis of puzzle clues`) with `data/independent-review.md` and `brain/learnings/independent-review-backends.md`. |
+| `round7-paradigm-shift` (stage 2) | `stage.completed` seq 181 (stage 1); `stage.failed` seq 182; `order.failed` seq 183; 08:26:40Z | `merge failed: merge round7-paradigm-shift-2-execute: root checkout has uncommitted changes — commit or stash before merging` | The merge itself was blocked by uncommitted changes in the root checkout; the order was archived instead of retried. |
+| `round7-unclaimed-frontier` (stage 0) | `stage.failed` seq 191; `order.failed` seq 192; 08:38:37Z | `merge check: exit status 128` | Merge pre-check exit 128; L3 was already exhausted by `6cd326b`, so the order was a 0-derivation no-op. |
+| `round8-asr-audio` (stage 1) | `stage.completed` seq 211 (stage 0); `stage.failed` seq 214; `order.failed` seq 215; 09:31:26Z | `merge check: exit status 128` | Merge pre-check exit 128; stage 0 had already completed the ASR negative, recorded in `c6a1b05` / learnings §7 and `review.md` §9–10. |
+
+Common thread: the root checkout was not clean at merge time (uncommitted changes) or the merge pre-check exited 128. The loop archived the order rather than retrying. The recovery order was dispatched to requeue pending stages and retry merges once the root was clean. Order 1 also logged merge failures (seq 69–70, 97–98, 184–185, 195–196) but was retried and completed (seq 200–205); it is not one of the four archived failures.
+
+## 2. Coverage map — what the failed-order work is, and who owns it now
+
+| Archived failure | Current disposition | Owner / evidence |
+|---|---|---|
+| Order 2 — Independent review | Complete; review committed | `aaf6b30` — `data/independent-review.md`, `brain/learnings/independent-review-backends.md` |
+| `round7-paradigm-shift` (stage 2 merge failure) | Recovered by `round7-stage1-sweep-recovery` stages 0–3: stage 0 R7-A2/B (completed; results in main via `8ad306a`/`62c5f2d`), stage 1 R7-D1/D2 (active; 3 unmerged commits `6e2d6f4`/`8cd6ad4`/`e627b60` on `round7-stage1-sweep-recovery-1-execute`), stage 2 R7-E (pending; new Round-1 wallet-link scope), stage 3 handoff (pending) | Recovery order `round7-stage1-sweep-recovery`; only the stage-0 results are in main. The failed order's stage-1 code blobs are identical to main's, and its old R7-E path-lattice record is in main via `d6c6f1a`/`dbcf3e4`; that is not the recovery order's pending stage-2 Round-1 wallet-link scope. |
+| `round7-unclaimed-frontier` (stage 0 merge failure) | L3 already exhausted by `6cd326b`; 0-derivation no-op (`8fb3620` closes it) | No disjoint L3 slice survives (language-list check: 1/11 anchors in French, 0/11 in every other installed list); nothing to re-run |
+| `round8-asr-audio` (stage 1 merge failure) | Complete/negative; ASR negative recorded | `c6a1b05` (learnings §7) + `b701e85`/`review.md` §9–10; 9-token do-not-repeat union; 0 usable words; 803,000 + 42,255 derivations; 0 matches; capability gap |
+
+None is re-queued. Re-queueing would duplicate completed work or repeat a do-not-repeat pass. The 9-token ASR union (`boring, game, have, this, water, what, you, next, video`) is do-not-repeat for that engine/modality/audio; a re-run needs new audio, a different engine/model family, or a new modality.
+
+## 3. Ledger check results
+
+- `orders.json` contains exactly three active orders: `round7-stage1-sweep-recovery` (4 stages: 0 completed, 1 active, 2 pending, 3 pending), `6` (2 stages: 0 completed, 1 active), and `schedule` (1 active). The four failed orders are absent → archived.
+- No pending stage of `round7-paradigm-shift` is unowned: recovery stages 0–3 cover R7-A2/B (stage 0), R7-D1/D2 (stage 1), R7-E (stage 2), and handoff (stage 3).
+- No separate R7-E/Stage-1 order exists. Only recovery stage 2 dispatches R7-E; order 6 mentions R7-E only in a handoff prohibition, not a dispatch.
+- Root checkout is clean at the start and end of this order; all work is in worktrees; no root edits.
+- No worktree merge is pending for a failed order. The failed worktrees (`round7-paradigm-shift-2-execute`, `round7-unclaimed-frontier-0-execute`, `round8-asr-audio-1-execute`, `2-0-execute`) are gone from `git worktree list`. `round7-paradigm-shift-1-execute` remains as a stale leftover at `ead898d`, but its code blobs are identical to main's (`analyze/round7_path_lattice.py` `b6a5165`, `analyze/round7_permute_verify.py` `6e9ba28`) and its log files are superseded by the later main records `62c5f2d`/`d6c6f1a`; it has no uncommitted changes and no missing content. `noodle worktree list` still flags the branch as 1 unmerged commit because `ead898d` is not an ancestor of main, but that commit adds no code absent from main. It was not deleted (outside this order's scope).
+- The only merge activity is normal stage merging for active orders (`6` stage 0 merged at seq 227–228; the recovery stage 1 is active and not yet merged); no merge event belongs to a failed order.
+
+## 4. Retry / requeue decision
+
+- Root is clean; no worktree to retry for the failed orders (failed worktrees gone; the stale `round7-paradigm-shift-1-execute` has no pending merge and its code is in main).
+- None is re-queued. Closing them as archived/resolved is correct: order 2 is complete, `round7-paradigm-shift` is covered by recovery stages 0–3, `round7-unclaimed-frontier` is a 0-derivation no-op, and `round8-asr-audio` is a recorded negative.
+- If a genuinely new slice were required later, dispatch a new order with a new `(phrase, passphrase, path)` unit — do not re-queue the failed order.
+
+## 5. Duplicate-dispatch guard
+
+- R7-E/Stage-1 appears only in `round7-stage1-sweep-recovery` stage 2 (pending); no other order dispatches it. Order 6 only references it as prohibited.
+- The failed `round7-paradigm-shift` order is not re-queued and is absent from `orders.json`.
+- No order dispatches the same `(phrase, passphrase, path)` slice as the recovery sweep (R7-A2/B, R7-D1/D2, R7-E) or the 82 Phase-2 candidates. Order 6 is 0 derivations and does not re-run or re-check the 82; the `schedule` order is the loop, not a derivation order. The 917,196-entropy manifest remains in use by the recovery sweep and is not rebuilt/re-edited.
+
+## 6. Operational fix — before re-queueing a merge-failed order
+
+1. Check the merged ledger and coverage first: is the order/stage archived, are its outputs in main (commit/blob), and is the slice already covered? If covered, do not re-queue; close as resolved/no-op.
+2. If a worktree exists and the root is clean, retry the merge (worktree merge / `git merge`) and record the result.
+3. If the root is dirty, clean/commit the owner's work first (or stash only with explicit authorization), then retry; never merge with a dirty root.
+4. Never re-run a do-not-repeat pass or an exhausted slice. If coverage is already present, do not re-queue; record the structural gap instead.
+5. If a genuinely new slice is required, open a new order with a new `(phrase, passphrase, path)` unit and a new review/approval, not a re-queue.
+
+## 7. Current state
+
+The root is clean and the recovery/R8 pipelines are advancing normally: the recovery order's stage 1 (R7-D1/D2) is active, stages 2–3 (R7-E, handoff) are pending; order 6's stage 1 is active; the R8 execution order and the gated-12 review are complete; the ASR negative is recorded. No new merge failure occurred in this order (no merge was attempted); this postmortem is ledger-based and preventive.
+
+**Commit:** `docs(noodle): recovery postmortem and no-requeue disposition for failed orders`.
