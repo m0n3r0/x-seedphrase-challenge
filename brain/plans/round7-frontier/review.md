@@ -1,6 +1,6 @@
 # Round 7 Review Memo — In-Flight R7-A..E and Unclaimed Frontier
 
-**Status:** review/record only; no derivations or brute force run for this memo.
+**Status:** review/record memo for the in-flight R7-A..E design. Phase 3 (L3, French/non-English) was subsequently executed with a real budget; the record and the negative result are in §7.
 **Reviewed artifact:** commit `43738ce` (`docs(round7): add premise-validated disjoint paradigm synthesis and Stage-1 plan`), branch `round7-paradigm-shift-1-execute`, worktree `.worktrees/round7-paradigm-shift-1-execute`, design doc `data/round7-paradigm-shift.md` (R7-A..R7-E).
 **R6 baseline verified by dry-run:** `analyze/round6_verify.py --dry-run` printed `raw=7,642,424 valid=477,151 tierA_unique=458,784 planned_derivs=4,924,128` and `self-test OK ... 42/42 distinct modes`; this matches the R6 record exactly.
 
@@ -104,4 +104,82 @@ Parallelization note: R7-C (audio/OCR) and Phase 3 (French) can share CPU only i
 - [ ] `overview.md` and `phases.md` contain six phases, one command each, candidate-set construction, hard budgets, Ed25519 verification, and deschedule/stop rules.
 - [ ] The 14-card pool and 7-badge set are recorded exactly; 11!/12! arithmetic is explicit; the unpinned-set fallback is explicit.
 - [ ] Only `brain/plans/round7-frontier/*` and `brain/plans/index.md` are committed; no `data/` or `analyze/` modifications; no secrets.
-- [ ] `stage_yield` emitted for session `1-0-task-20270101-071648-ed1816`.
+- [x] `stage_yield` emitted for session `round7-unclaimed-frontier-0-execute-20270101-073022-c1947e` (Phase 3 execute; supersedes the planning-session line above).
+
+---
+
+## 7. Phase 3 execution record — L3 French / non-English (run 2027-01-01)
+
+**Precondition check (before running):** `analyze/out/r7/found.txt` did not exist and
+`data/round7-paradigm-shift.md` (commit `43738ce`) contained no match/result line, so
+the phase ran instead of skipping. Load was 69–105 on 10 CPUs from concurrent in-flight
+cooks; per the order's scheduling rule the run used `--workers 4` and records the
+oversubscription/partial coverage below.
+
+**Command:**
+```
+python3 analyze/round7_french_verify.py --max-seconds 2400 --workers 4 \
+    --a3a-cap 2000000 --a3a-seconds 300
+```
+
+**Self-test (passed):** French wordlist 2048 (`canard=False`, `caneton=True`); 91 drop-2
+subsets; R6-B3 rebuild exactly 20,542 with a 20,000-phrase post-B3 pool and zero
+overlap; 24 new passphrases disjoint from R6's 19 and R7-A2's 30; canonical-vector
+control negative OK.
+
+**A3a — French mnemonics (premise failure for exhaustive 11!).**
+Pinned distribution over the 91 subsets: 6 pinned → 28 subsets, 7 → 48, 8 → 15.
+`pinned_max = 8 < 11`, so the contract's 11! branch was not constructible and Tier 2
+was descheduled. Only 8 of the 14 cards have a French BIP39 word:
+horn→trombone, duck→caneton, army→soldat, pineapple→fruit, alien→visage,
+senior→seigneur, sombrero→festival, globe→globe. The six unpinned cards are
+trophy, cactus, menu, key, skate, shaker. **Correction to the plan:** its example
+`duck → canard` is invalid — `canard` is not in the BIP39 French wordlist; the list
+contains `caneton` (duckling). The plan's premise that ≥11 anchors translate does not
+hold under its own "do not invent translations" rule.
+
+Top set (drop cards 1 and 14 = trophy, shaker): horn, duck, army, cactus, menu,
+pineapple, key, alien, skate, senior, sombrero, globe — 8 pinned (trombone, caneton,
+soldat, fruit, visage, seigneur, festival, globe) and 4 unknown (cactus, menu, key,
+skate). Bounded completion placed the four unknowns last, enumerated 3 free slots over
+the 2048-word list, and took the 12th word from the BIP39 checksum, so every phrase
+was a valid French mnemonic.
+
+| Slice | Raw | Valid | Unique | Derivs | Seconds | Result |
+|---|---:|---:|---:|---:|---:|---|
+| A3a bounded (460,224 of 2M cap; 300 s sub-cap reached) | 460,224 | 460,224 | 460,224 | 1,380,672 | 263.9 | TIMEOUT/partial, no match |
+
+Coverage of the full `2048^4` unknown-slot space: 2.6e-8. A3a Tier 2 (42 modes on the
+top 20k) was descheduled per the contract (`pinned_max < 11`). A3a negative.
+
+**A3b — non-English passphrases.** Pools: exact R6-B3 slice 20,542 and the 20,000
+phrases immediately after it, zero overlap. 24 new French/non-English passphrases
+(`ton cerveau`, `utilise ton cerveau`, `utilise ton cerveau humain`, `le cerveau`,
+`mon cerveau`, `cerveau humain`, `pense humain`, `je suis humain`, `salut humain`,
+`bonjour humain`, `humain brain`, `brain humain`, `le mot de passe`,
+`voici le mot de passe`, `le mot secret`, `mon secret`, `passphrase humain`,
+`utilise ton brain`, `ton brain`, `cerveau`, `bonjour`, `merci`, `au revoir`,
+`salut`), none equal to R6's 19 or R7-A2's 30. `humain` is one of R6's 19, so it was
+applied only to the post-B3 20k. `use your humain brain` was not repeated because
+R7-A2 owns it.
+
+| Slice | Phrases | Passphrases | Paths | Derivs | Seconds | Result |
+|---|---:|---:|---:|---:|---:|---|
+| A3b-A (R6-B3 20,542 × 24 new) | 20,542 | 24 | 3 | 1,479,024 | 629.8 | no match |
+| A3b-B (post-B3 20,000 × `humain`) | 20,000 | 1 | 3 | 60,000 | 23.9 | no match |
+
+**Totals:** 2,919,696 derivations (A3a 1,380,672 + A3b-A 1,479,024 + A3b-B 60,000)
+in 1,027.2 s wall, within the ≤24M / ≤2,400 s budget. Exit 0, `result=NO_MATCH`.
+No exact pubkey match; no `found.txt`; no seed/private key committed.
+
+**Accounting note:** the first run's `TOTAL` line printed only the A3a subtotal
+(1,380,672) because `summary["total_derivations"]` was not updated on the A3b
+completion path. That bug was fixed and re-verified with a 200+200-phrase smoke run
+(15,000 derivs, exit 0); the real-run figure above is the correct sum of the three
+slice logs.
+
+**Disposition:** L3 is closed with a negative, not a premise failure of the whole
+phase: A3a's exhaustive branch is not constructible (8/14 anchors), so A3a was
+descheduled after its bounded cap; A3b completed in full with no match. Backlog item
+`#1` remains open (no exact equality). `found.txt` is absent; `analyze/out/r7/*` is
+gitignored and was not committed.
