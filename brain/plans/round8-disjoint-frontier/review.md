@@ -438,3 +438,15 @@ The concentrated 49–58 s text (`follow`, `okay`, `hard`, plus `ill`) is consis
 - [x] Phase 4 explicitly parked pending a reproducible ASR report with a trustworthy new word/passphrase.
 - [x] Phase 5 explicitly not scheduled: no exact 12-word pin; never 12! on an unpinned set.
 - [x] 0 derivations, no sweeps/media/ASR/OCR re-runs, no secrets; `todos.md` `#1` remains `[ ]`; `stage_yield` emitted.
+
+---
+
+## 12. #10 closeout — review complete, NO-GO unchanged (2027-01-01 JST)
+
+**Status:** #10 (independent gating review of the gated 12!) is CLOSED. This is a record-only closeout: 0 derivations, no 11!/12!, no `C(14,12)`, no OCR/ASR re-run, no media re-fetch, no `sweep.sh`, no fund transfers, and no new order.
+
+- **Review complete:** `review.md` §9–§11 (gating review §9/§10 and the Phase 6 record §11) were re-read and checked. The provisional NO-GO for 12! stands unchanged; `shortlist.md` §7 still records NO PIN / NO-GO and does not authorize a pinning sweep without independent evidence for one 12th-slot candidate.
+- **Basis:** the exact 12-word set remains unpinned (11 core words + one open 12th slot); ASR contributed 0 usable words (9-token hallucinated union); OCR produced 10 ambiguous words and 0 core-word observations; Phase 2 produced 82 candidates with 0 matches; the three exhausted 11! sets total 24,804,042 derivations with 0 matches. F1–F4 remain recorded (§4b). G1–G4 gates and the stop rule stand. The single GO condition remains a written pin record plus G2–G4; no pin record exists.
+- **Commit check:** `da434a5` and `b701e85` are ancestors of `origin/main` (`git merge-base --is-ancestor` verified).
+- **Backlog:** #5 remains gated/blocked with no pin; #7 remains owned by `round7-stage1-sweep-recovery` stage 2 (R7-E); #8 remains in use by that order's manifest preflight (917,196-entropy manifest); #1 remains open (`[ ]`) — no exact pubkey match. #9 was closed by the stage-1 ledger/repair dry-run (commit `399009d`).
+- **No new order / no derivation:** this stage opens no order and runs no sweep; the recovery order owns R7-E/Stage-2 and the manifest preflight. No `analyze/`, `data/`, or generated artifacts were touched.
