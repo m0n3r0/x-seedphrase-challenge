@@ -56,7 +56,28 @@ drop-2 subsets or the three exhausted 11! sets (24,804,042 derivations), and no 
 failed `6`/repair orders or order `11`'s pending descheduled stages.
 
 **Runtime notes:** the loop consumed `orders-next.json` on read and removed it (normal idle
-handoff); `orders.json` was not written directly and still lists the same 5 orders, with order
-`11` `failed` and its pending stages descheduled. No control commands (advance/add-stage/
-park-review) were needed; the failed order is an archive candidate, not live work. Working tree
-clean at commit time; this note is the only change.
+handoff); `orders.json` was not written directly. It initially listed 5 orders with order `11`
+`failed` and its pending stages descheduled; after the recovery skip below it lists 4 (the failed
+order `11` is removed; `6` and the repair order remain failed archive candidates). No
+advance/add-stage was used; `skip` archived the failed order. Working tree clean at commit time;
+this note is the only change.
+
+### Recovery addendum — stage_failed order 11 stage 1 (2027-01-02 00:16Z)
+
+- The loop notified `stage_failed` for order `11` stage 1 (merge check exit 128, loop-events seq
+  317–318). The phase 2 work was already merged to `main` as `9d41d7e`; the failure is a
+  merge-check artifact, not lost work.
+- Control recovery: `POST /api/control` with `{"id":"r37-skip-11","action":"skip","order_id":"11",
+  "reason":"..."}` returned `ok` (ack `r37-skip-11` at 2027-01-02T00:16:55+09:00). Order `11`
+  was removed from the loop's orders/snapshot; pending stages 2–5 are gone with it. `orders.json`
+  now lists only `round7-stage1-sweep-recovery` (active), `6` (failed),
+  `round7-stage1-sweep-recovery-repair` (failed), and `schedule` (active);
+  `active_order_ids` is `["schedule"]`.
+- `park-review` is not accepted by the running loop's control API (`unknown action: park-review`);
+  `skip` was the supported action that archived the failed order. `advance`/`add-stage` were not
+  used because the next stages are descheduled by the phase 2 review and advancing would risk
+  running unpinned 11!/12! work.
+- No re-run of phase 2; no new derivations; no new orders. `#1`/`#5` remain gated; the `#11`
+  plan remains descheduled. The loop should archive `6`/`round7-stage1-sweep-recovery-repair` on
+  its next startup/cleanup; their work is already merged (`6` `9287aff`/`532694d`; repair
+  `02263f4`/`8cd6ad4`, R7-E `7a88ea9`).
