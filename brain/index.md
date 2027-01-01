@@ -45,3 +45,4 @@
 - [[learnings/seedphrase-challenge-round8-pin-sweep]] — R8 bounded pinning sweep negative (backlog #1)
 - [[learnings/seedphrase-challenge-round9-schedule]] — R9 schedule dry-run: empty orders-next, #1/#5 gated
 - [[learnings/seedphrase-challenge-round10-schedule]] — R10 schedule refresh: empty orders-next, #1/#5 gated, recovery ledger stale
+- [[learnings/seedphrase-challenge-round11-schedule]] — R11 schedule refresh: empty orders-next, #1/#5 gated
