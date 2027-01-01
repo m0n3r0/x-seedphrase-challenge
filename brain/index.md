@@ -30,3 +30,4 @@
 - [[learnings/seedphrase-challenge-consolidation]]
 - [[learnings/seedphrase-challenge-round3-unswept]]
 - [[learnings/seedphrase-challenge-round5-visual]]
+- [[learnings/seedphrase-challenge-round5-verify]]

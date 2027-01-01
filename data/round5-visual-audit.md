@@ -1,7 +1,7 @@
-# Round 5 — Deep Visual Audit (Hermes `vision_analyze`, Stage 0)
+# Round 5 — Deep Visual Audit & Checksum-Accelerated Verification (Stages 0 & 1)
 
 Target wallet: `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`
-Status: **unsolved** — stage 0 visual audit only; no candidate phrase matched the target pubkey deterministically. No secrets or keypairs recovered or committed.
+Status: **unsolved** — Stage 0 (149-probe visual audit) and Stage 1 (BIP39 checksum-accelerated sweep across 21 Solana derivation modes, 7,553,192 raw / 457,368 unique valid phrases / 8,129,403 derivations) both completed with **0 exact matches** to the target pubkey. No secrets or keypairs recovered or committed.
 
 ## Method
 
@@ -140,3 +140,51 @@ Five concrete Round-5 phrases (testing R1a with `3=leaf` and secondary clock/coi
 | `R5_duck_start_leaf` | `duck clock leaf panda book tower cactus parrot sock soldier dice trophy` | `False` | `91DgUW3Kp31DpdRKkXpseYp1tqTvxjCXXdNdo9MBcMEU` | MISMATCH |
 
 All 5 failed BIP39 checksum as well as pubkey derivation — underscoring why Stage 1's checksum-accelerated sweep over the corrected Round-5 ranked word sets and new `1+7=8` readings is the exact right next step.
+
+---
+
+## 7. Stage 1 — Checksum-Accelerated Verification & Untested Derivation Sweep (`analyze/round5_verify.py`)
+
+Status: **UNSOLVED (0 exact matches)**. Target: `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`.
+Command: `python3 analyze/round5_verify.py --max-seconds 285` (empty passphrase `""`, 10 workers, completed in **179.1s** with zero timeouts).
+
+### New capabilities & vector cross-checks (all passed before sweep)
+1. **Fast BIP39 4-bit checksum pre-filter & exact 11->12th-word completion:**
+   - Packs 12 11-bit word indices into 128-bit entropy `E` + 4-bit `CS` and checks `(SHA256(E)[0] >> 4) == CS` before PBKDF2 (~16x raw-candidate speedup; 16-byte `E` also acts as an exact O(1) deduplication key across all families).
+   - `complete_12th_indices` directly computes all 128 checksum-valid 12th words across the entire 2048-word BIP39 wordlist in O(128) SHA-256 calls (~60 µs per 11-word prefix).
+   - Verified 2048/2048 parity against `Mnemonic("english").check` on `["abandon"]*11 + [w12]`.
+2. **21 Solana derivation modes (12 NEW untested + 9 standard) — empirically cross-checked against `solana-keygen 4.1.1 (Agave)`, SLIP-0010 TV1, and BIP32 TV1:**
+
+| Mode group | Mode / Path | `"abandon"*11 + "about"` derived pubkey | Empirical cross-check |
+|---|---|---|---|
+| **NEW (12)** | `raw:seed[:32]` | `EHqmfkN89RJ7Y33CXM6uCzhVeuywHoJXZZLszBHHZy7o` | Matches `solana-keygen recover` (no URI) & `solana-keygen pubkey ASK` |
+| **NEW (12)** | `m/501'/0'/0'/0'` | `DaYoLHpp7RRyAqn1HBPZYZpsKVEAmCDWemW18GABpT5` | Legacy Sollet SLIP-0010 hardened (`verify.derive_path`) |
+| **NEW (12)** | `m/501'/0'/0/0` | `FjC92pLhBCfsNPLAd4LfY1dwtFdWcJJrRL2pYrcYiGV5` | Legacy Sollet SLIP-0010 unhardened (`verify.derive_path`) |
+| **NEW (12)** | `bip32:m/501'/0'/0/0` | `FTt72dUEL1X9pPs9V9q4Eh5ejKXEbPD6snaHSQAmnJGU` | Legacy Sollet `spl-token-wallet` BIP32-secp256k1 (`"Bitcoin seed"`, TV1 verified) -> Ed25519 |
+| **NEW (12)** | `m/44'/501'/2'/0'` .. `m/44'/501'/9'/0'` (8 paths) | verified against `verify.pubkey_from_words` | Fast shared-prefix tree parity asserted on all 8 accounts |
+| **STANDARD (9)** | `m/44'/501'/0'/0'` | `HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk` | Matches `solana-keygen pubkey prompt://?key=0/0` |
+| **STANDARD (9)** | `m/44'/501'/0'` | `GjJyeC1r2RgkuoCWMyPYkCWSGSGLcz266EaAkLA27AhL` | Matches `solana-keygen pubkey prompt://?key=0` |
+| **STANDARD (9)** | `m/44'/501'` | `D2PPQSYFe83nDzk96FqGumVU8JA7J8vj2Rhjc2oXzEi5` | Matches `solana-keygen pubkey prompt://` |
+| **STANDARD (9)** | `m/44'/501'/0'/0`, `0'/1'`, `0'/1`, `1'/0'`, `0'/0'/0'`, `0'/0'/0` (6 paths) | verified against `verify.pubkey_from_words` | Fast shared-prefix tree parity asserted on all 21/21 modes |
+
+### Zero-repeat guarantee & exact sweep counts (empty passphrase `""`)
+- Prior Phase-5 and Round-3 families were imported directly from `analyze/phase5_verify.py` and `analyze/round3_verify.py` and run **only on `NEW(12)`** (never repeating the 9 `STANDARD` paths already checked).
+- New Round-5 Stage-0 families were deduplicated via 16-byte entropy against all prior families and across each other, and run on **`ALL(21)`** modes -> **zero repeated `(phrase, path)` pairs** across Phase 5 + Round 3 + Round 5.
+
+| Family | Mechanism | Modes | Raw screened | Checksum-valid | Unique checked | Derivations | Time | Result |
+|---|---|---|---|---|---|---|---|---|
+| `prior_phase5` | Exact Phase-5 families (`index_arithmetic`, `phase4_object` 4 orders, `census_object` 3 variants x 2 orders) | `NEW(12)` | 1,606,915 | 100,698 | 100,698 | 1,208,376 | 32.5s | no match |
+| `prior_round3` | Exact Round-3 families (`canonical_R7/R8`, `m5_letter`, `idx_arithmetic`, `idx_plus7`, `literal_indices`, 12w `eight_word_duck`; 205 8-word phrases skipped by 12w BIP39 checksum) | `NEW(12)` | 1,218,845 | 75,568 | 63,227 | 758,724 | 20.0s | no match |
+| `r5_R1a_relocate` | R1a: `w1=duck`, badge `1` -> slot `8`, `3=leaf` primary x full Tier-1 20-word pool, 4 alt orders, 15 top-2 badge alts x top-12, + exact 1-missing-slot -> 2048-word BIP39 completions | `ALL(21)` | 1,078,272 | 67,426 | 67,129 | 1,409,709 | 29.0s | no match |
+| `r5_R2_cardinality` | R2: `1+7=8` cardinality (`duck` + 7 badges in ASC/Y/X/CW/CCW orders, `3=leaf`/`guitar`, top-12 unmarked, `7+1=8` variant, + exact 11->12th-word unrestricted 2048-word completions) | `ALL(21)` | 738,880 | 46,031 | 45,850 | 962,850 | 19.7s | no match |
+| `r5_R3_mod_shift` | R3: global `-7 mod 12` (frees slot 1 for `duck`; full Tier-1 on `{3,4,7}` + Tier1+Tier2 12th completion, unrestricted 2048-word 12th completion, 15 badge alts) & `+7 mod 12` (literal, `w1=duck` override, cyclic duck-start rotation) | `ALL(21)` | 896,896 | 55,543 | 55,194 | 1,159,074 | 23.8s | no match |
+| `r5_R4_numeric_ranked` | R4: secondary numeric anchors (`2:00` alarm, `10:10` clock, 10 soldiers, dice sums `8`/`11`, Zcash/cyan tokens) + full 5-word ranked badge sets (`5^7 = 78,125`) under R1a & ASC (+ cyclic duck-start rotation) | `ALL(21)` | 862,568 | 53,830 | 53,630 | 1,126,230 | 23.1s | no match |
+| `r5_R5_spatial` | R5: pure spatial chains from Duck A `(1119,853)` & Duck B `(847,1097)` (NN, CW/CCW angle, row/col sweeps, right/left badge columns, `cat` excluded) + 250 prefixes x 128 unrestricted 2048-word 12th completions | `ALL(21)` | 512,288 | 32,021 | 32,014 | 672,294 | 13.8s | no match |
+| `r5_R6_idx_arith_leaf` | R6: `idx(w8)=(idx(w1)+idx(w7)+off)%2048` & `idx(w1)+7+off` with corrected `3=leaf`, slot 2 unlocked across Tier-1 (20), `w7` across Tier1+Tier2 (40), + top-2 badge alts | `ALL(21)` | 409,152 | 25,514 | 25,236 | 529,956 | 10.9s | no match |
+| `r5_R7_canonical_leaf` | Corrected Round-5 primary 7-badge mapping (`3=leaf`, slot 2 unlocked) x 8^5 Tier-1 across 6 orders (`ASC, DESC, STEP7_1, STEP7_9, STEP7_NEG1, ROT_DUCK9`) + `w1=duck` override | `ALL(21)` | 229,376 | 14,396 | 14,390 | 302,190 | 6.2s | no match |
+| **TOTAL** | **9 families (zero repeated `(phrase, path)` pairs)** | **12 / 21** | **7,553,192** | **471,027** | **457,368** | **8,129,403** | **179.1s** | **NO MATCH** |
+
+### Stage-1 Conclusion & Next Direction (Do Not Repeat)
+- Do **not** repeat any of the 9 families above or widen the same scene-object Cartesian pools.
+- Both blind spots scheduled for Round 5 are now conclusively closed: (1) high-res visual forensics proved only `{1,3,4,5,6,9,12}` were composited as badges with zero hidden microtext/ciphers on flat surfaces; (2) BIP39 checksum-accelerated verification across all 21 Solana derivation modes (including `raw:seed[:32]`, legacy Sollet SLIP-0010 & BIP32-secp256k1 `m/501'/0'/0/0`, and accounts `2'..9'`) eliminated all prior + Stage-0 object-mapping hypotheses (`7.55M` raw candidates / `8.13M` derivations).
+- Any remaining path to solving the challenge requires a genuinely new clue source or encoding paradigm outside the 7-badge scene-object mapping (e.g. inspecting external tweet media such as `Ha5KsIAagAABKKg.jpg` from `data/tweet-hint.md`, or testing non-literal word-derivation mechanisms such as multi-object rebus/pun/phonetic rules or non-object clues from the X profile banner).
