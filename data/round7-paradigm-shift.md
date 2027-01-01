@@ -321,6 +321,8 @@ and a hard deadline; it stops immediately on an exact target match. Total target
       exact match, update `todos.md` only then.
 - [x] Stage 1 verification run: R7-A..E executed, all negative, results logged below;
       `todos.md` #1 remains `[ ]` (no exact match).
+- [x] Recovery order 1: D2 record computed (0 derivations); D1 physical/graph sweep
+      negative; D3 skipped (orphan complete); no exact match.
 - [x] `brain/learnings/seedphrase-challenge-round7-design.md` + `brain/index.md` update + commit.
 
 ---
@@ -405,3 +407,110 @@ numbers and §10.2/§10.3 numbers are different runs, not duplicates of the same
 - R7-C media/ASR (owned by `round8-asr-audio`); R7-D1/D2 and any D3 re-run; R7-E index
   lattice; R7-A1 (already 756 derivs / 0 hits).
 - No exact match, so `todos.md` `#1` stays `[ ]` and no seed/keypair was written to git.
+
+---
+
+## 11. Round 7 Stage 1 recovery order 1 — D2 pinning + D1 physical/graph orders (stage 0)
+
+Session `round7-stage1-sweep-recovery-1-execute-20270101-092203-630015`, worktree
+`.worktrees/round7-stage1-sweep-recovery-1-execute`, branch
+`round7-stage1-sweep-recovery-1-execute` @ `c7fd655`. Scope: D2 record + D1
+physical/graph orders only; D3 orphan-aware (skip when the orphan completed all
+three sets); media/ASR excluded. This is stage 0 of the recovery; no D3 11! and
+no R7-C media work was run.
+
+### 11.1 D2 pinning record — computed with 0 derivations
+
+No D2 record existed (no script/JSON/doc with the 91-subset enumeration). Built
+`analyze/round7_d2_pinning.py`; it performs checksum pre-filtering only (no
+PBKDF2/Ed25519). Results (`analyze/out/r7/d2_pinning.json`, gitignored):
+
+| Check | Result |
+|---|---|
+| Drop-2 subsets | 91 = C(14,2) |
+| Synonym-choice combinations | 247 (sum over subsets) |
+| Duplicate-tag resolution variants | 268 (sum over subsets) |
+| Enumerated variant records | 716 (synonym x duplicate product) |
+| Unique 12-card sets (best variant per subset) | 91 |
+| Canonical-order valid sets | 4 (BIP39 checksum is order-dependent) |
+| Top 3 | the three plan-pinned sets |
+
+Top 3 by evidence (score; all three are the plan's D3/D1 pinned sets):
+
+1. `pineapple_fruit` — 34.0 — drops cocktail shaker + sombrero; C09->fruit;
+   duplicate resolution C13/C14. Canonical words: senior trophy duck alien horn
+   key army menu cactus skate globe fruit.
+2. `sombrero_hat` — 34.0 — drops cocktail shaker + pineapple; C11->hat;
+   duplicate resolution C13/C14. Canonical words: senior trophy duck alien horn
+   key army menu cactus skate globe hat.
+3. `shaker_mix` — 33.0 — drops pineapple + sombrero; C08->mix; duplicate
+   resolution C07/C08 + C13/C14. Canonical words: senior trophy duck alien horn
+   key army menu cactus skate globe mix.
+
+The sombrero alternatives `sun`/`festival` score below the primary `hat` and
+remain in the 716-variant audit trail, not the top 3. The canonical board order
+is not checksum-valid for the top 3 (only 4/91 sets are canonical-order valid);
+the word sets are valid in other orders (the D3 11! covered their valid
+senior-first permutations), so this does not invalidate the pinning.
+
+### 11.2 D3 orphan-aware decision — skipped
+
+- Orphan process absent. The authoritative log is `analyze/out/r7_permute.log`;
+  `analyze/out/r7/d_new.log` does not exist. The log shows all three sets
+  complete with `raw=39,916,800 valid≈2,49x,xxx unique≈2,49x,xxx` and a
+  `=== SUMMARY ===`/`TOTAL` block. Per the order's skip rule, D3 was **not
+  rerun** and no missing set was launched.
+- Caveat recorded: `round7_permute_verify.py --pin duck` pins `base[0]`, which
+  is `senior` (CORK_EXACT_11 order), not `duck`; the log's `pin_duck=True`
+  label is not literally accurate. The orphan is complete as an 11! sweep with
+  a senior lead, but the duck-lead 11! is not what the log executed. Recorded
+  as a finding; not rerun per the skip rule.
+
+### 11.3 D1 physical/graph orders — negative
+
+Command (cap 3,000,000 derivs / 1,200s / 8 workers):
+```
+python3 analyze/round7_d1_orders.py --workers 8 \
+  --max-derivations 3000000 --max-seconds 1200 \
+  --out analyze/out/r7/d1_orders.json
+```
+
+| Check | Result |
+|---|---|
+| Orders | 402 unique: 5 physical 14-card sequences + 11 12-card Hamiltonian + 364 11-card DFS + 22 short BFS shortest paths |
+| Physical named entries | 7 (row-major, column-major, serpentine, spiral, pin-color, pin-color-alt, interleaved) → 5 unique: column-major == interleaved and serpentine == spiral for 2x7 |
+| Graph | 12 nodes / 25 edges / diameter 4; 0 Eulerian trails (>2 odd); 11 Hamiltonian paths; 1,092 length-11 DFS paths raw → 364 unique; 22 shortest paths (lengths 2–4, graph evidence only — too short for 12-word orders) |
+| Raw / checksum-valid / unique | 66,224 / 64,908 / 63,476 |
+| Derivations / seconds | 190,428 / 73.5 (3 primary paths, empty passphrase) |
+| D3-overlap skips | 14 pinned-set phrases with duck/senior lead |
+| Result | **negative**, exhausted (not budget/time stopped), no exact match |
+
+Slice coverage (`d1_orders.json`): drop2 455 (5×91); 1+7 sum/step 455 each;
+unknown_pos8 2,039; unknown_pos0–11 ≈1,374–1,460 each; unknown_end 47,232
+(364 11-card orders × ~128 valid); graph12_resolved 11; 1+7:graph12 22.
+Each unknown slot generated 2,048 candidate words, of which ~128 pass the
+BIP39 checksum; 1+7=8 emitted w8=idx(w1)+idx(w7) mod 2048 and
+w8=idx(w1)+7 mod 2048 on every 12-word set. The graph diameter is 4, so no
+distance-8 reorder existed; the 1+7 arithmetic variants are the rule source.
+
+D3 overlap: 14 pinned-set phrases with a duck/senior lead were skipped before
+derivation; the remaining 63,476 unique candidates are new against the
+917,196-entropy manifest. No Tier-B 42 modes, no passphrases, no D3 11! rerun.
+
+### 11.4 Disjointness / verification
+
+- D1: 3 primary Tier-A paths only, empty passphrase, manifest 917,196
+  (458,412 prior + 458,784 R6 capture); D3 senior/duck-first pinned-set
+  phrases filtered explicitly (14 skips). No `(phrase, "", path)` triple
+  repeats R6/R7-D/E.
+- D2: 0 PBKDF2/Ed25519 derivations; checksum pre-filter only.
+- No exact match; `todos.md` #1 remains `[ ]`; no seed/keypair committed.
+- Logs/JSON under `analyze/out/r7/` are gitignored and not committed.
+
+### 11.5 Acceptance
+
+- [x] D2 record computed with 0 derivations; 91/247/268/716/91 counts; top 3.
+- [x] D1 run with `--workers 8`, ≤3M derivs / ≤1200s; negative; exhausted.
+- [x] D3 skipped per orphan-complete rule; pin-label caveat recorded.
+- [x] No exact match; todos.md #1 unchecked; no secrets/analyze/out committed.
+- [x] stage_yield emitted for this session.
