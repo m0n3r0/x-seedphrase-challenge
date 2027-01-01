@@ -1,4 +1,4 @@
-mode = "supervised"
+mode = "auto"
 
 # Noodle v0.1.5 validates routing.defaults.provider against the internal enum
 # {"claude", "codex"} and requires a non-empty model string. Neither selects the
