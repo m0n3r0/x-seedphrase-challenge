@@ -60,3 +60,11 @@ None is re-queued. Re-queueing would duplicate completed work or repeat a do-not
 The root is clean and the recovery/R8 pipelines are advancing normally: the recovery order's stage 1 (R7-D1/D2) is active, stages 2–3 (R7-E, handoff) are pending; order 6's stage 1 is active; the R8 execution order and the gated-12 review are complete; the ASR negative is recorded. No new merge failure occurred in this order (no merge was attempted); this postmortem is ledger-based and preventive.
 
 **Commit:** `docs(noodle): recovery postmortem and no-requeue disposition for failed orders`.
+
+## Update — order 6 stage 1 merge failure (2027-01-01T10:07:14Z)
+
+- Order `6` stage 1 failed at 2027-01-01T10:07:14Z with `merge check: exit status 128` and was archived. The failure was a merge pre-check only (exit status 128); the work itself was complete and already committed.
+- The stage worktree and branch were cleaned up and no merge is pending; the archived work adds no uncommitted content.
+- Deliverables are in main via commit `532694d`: the `## Handoff — #6 complete as a ranked shortlist (6-1-execute)` section in `brain/plans/round8-disjoint-frontier/shortlist.md` and this postmortem's no-requeue conclusion.
+- No re-queue was made and none is needed: the shortlist handoff is recorded and no disjoint work remains. The four archived failures are not re-queued (§2, §4).
+- `todos.md` #1/#5/#7/#8/#10 are unchanged by this update; #6 is closed and #9 remains open (the repair path is loop infrastructure and has not been exercised by a real retry).
