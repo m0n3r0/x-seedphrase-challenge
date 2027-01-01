@@ -68,3 +68,66 @@ The root is clean and the recovery/R8 pipelines are advancing normally: the reco
 - Deliverables are in main via commit `532694d`: the `## Handoff — #6 complete as a ranked shortlist (6-1-execute)` section in `brain/plans/round8-disjoint-frontier/shortlist.md` and this postmortem's no-requeue conclusion.
 - No re-queue was made and none is needed: the shortlist handoff is recorded and no disjoint work remains. The four archived failures are not re-queued (§2, §4).
 - `todos.md` #1/#5/#7/#8/#10 are unchanged by this update; #6 is closed and #9 remains open (the repair path is loop infrastructure and has not been exercised by a real retry).
+
+## 8. Order 9 stage 1 — ledger/repair dry-run closeout (2027-01-01T10:22Z)
+
+**Status:** COMPLETE — ledger-only dry-run. 0 derivations, 0 sweeps, 0 media/ASR/OCR, 0 re-queue, 0 merge retry, 0 `.noodle/` edits, 0 `todos.md` edits. Root clean before/after; work in `9-0-execute` (fast-forwarded to `d2998c5` = origin/main). Target `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`; `todos.md` #1 remains `[ ]` (no exact match).
+
+**Order/session:** order `9`, stage index 0, session `9-0-execute-20270101-101559-9486f1`; branch `9-0-execute` at `d2998c5`.
+**Scope:** read-only scan of `.noodle/orders.json` and `.noodle/loop-events.ndjson`, worktree/merge reconciliation, duplicate-dispatch guard, manifest check, and this closeout. Expected outcome (no concrete requeue/merge) held.
+
+### 8.1 Failed-order ledger scan (all `stage.failed`/`order.failed` events, seq 39–236)
+
+| Order / stage | Ledger time | Reason | Final disposition |
+|---|---|---|---|
+| 2 / 0 | 04:08:13Z | merge check exit 128 | Archived; outputs in main via `aaf6b30` (`data/independent-review.md`, `brain/learnings/independent-review-backends.md`). Resolved/no-op. |
+| 3 / 0 | 04:14:32Z | merge check exit 128 | Retried; `3-0-execute` merged 04:38:07Z; order 3 completed 04:38:07Z. Resolved. |
+| 1 / 2 | 04:37:49Z | merge check exit 128 | Retried; `1-1-execute` merged 05:48:31Z; order 1 completed 05:48:31Z. Resolved. |
+| 1 / 1 | 05:03:39Z | merge check exit 128 | Retried; same `1-1-execute` merge/order completion. Resolved. |
+| 4 / 0 | 05:52:13Z | merge failed: root checkout uncommitted | Retried; `4-0-execute` merged 05:57:17Z; order 4 completed 05:57:17Z. Resolved. |
+| round7-paradigm-shift / 2 | 08:26:40Z | merge failed: root checkout uncommitted | Archived; recovered by `round7-stage1-sweep-recovery` stages 0–3. Stage-1 content in main (`ead898d` script blobs identical; logs superseded); stages 2–3 pending in the recovery order. Covered; no re-queue. |
+| 1 / 2 (`1-2-task`) | 08:28:14Z | merge failed: root checkout uncommitted | Retried later; `1-0-task`/`1-1-task` merged 08:50:29Z/08:58:06Z; order 1 completed 08:58:06Z. Resolved. |
+| round7-unclaimed-frontier / 0 | 08:38:37Z | merge check exit 128 | Archived; L3 already exhausted by `6cd326b`; 0-derivation no-op (`8fb3620`). Resolved/no-op. |
+| 1 / 0 (`1-0-execute`) | 08:41:49Z | merge check exit 128 | Retried; `1-0-task` merged 08:50:29Z; order 1 completed 08:58:06Z. Resolved. |
+| round8-asr-audio / 1 | 09:31:26Z | merge check exit 128 | Archived; stage 0 completed 09:20:57Z; ASR negative in `c6a1b05`/learnings §7 and review §9–10; 9-token do-not-repeat union. Covered; no re-queue. |
+| 6 / 1 | 10:07:14Z | merge check exit 128 | Archived; work complete; shortlist handoff in `532694d`/shortlist.md §8. `6-closeout` completed 10:12:02Z with `57c0210` (postmortem addendum + #6 tick); that follow-up was unmerged at scan start, but the loop merged it via `6-closeout-merge` as `d2998c5` at 10:21:24Z (seq 235–236). Covered; no re-queue; no action needed here. |
+
+The four archived failures are 2, `round7-paradigm-shift`, `round7-unclaimed-frontier`, and `round8-asr-audio`. Orders 1, 3, 4, and 6 also logged merge failures but were retried/completed or closed by `6-closeout`/`6-closeout-merge`; they are not re-queued.
+
+### 8.2 No-requeue / no-retry decision and reasons
+
+- **No re-queue.** Every archived failure is covered by main or exhausted: order 2 review complete (`aaf6b30`); `round7-paradigm-shift` covered by recovery stages 0–3 (stage 1 content in main; stages 2–3 pending there); `round7-unclaimed-frontier` L3 exhausted (`6cd326b`, no-op `8fb3620`); `round8-asr-audio` negative recorded (`c6a1b05`, review §9–10, 9-token do-not-repeat). Re-queueing would duplicate completed work or repeat a do-not-repeat pass.
+- **No merge retry.** At scan start the root was clean, but no failed-order worktree was pending: their worktrees are gone or merged (`round7-paradigm-shift-2-execute`, `round7-unclaimed-frontier-0-execute`, `round8-asr-audio-1-execute`, `6-1-execute`, `2-0-execute`, `1-2-task`, `4-0-execute`, `3-0-execute` all absent/merged). The only unmerged commit not belonging to an active/stale-content case was `57c0210`, a completed-order follow-up; the loop merged it as `d2998c5` before this closeout. The remaining unmerged commits are the active recovery stage-1 worktree (in-flight) and stale leftovers whose content is already in main (`ead898d`, `9bcafcd`); merging those would be a no-op or harmful (old bases bring deletions, active work is mid-flight). No merge was attempted or performed by this order.
+- **Rule for the future.** Before re-queueing a merge-failed order: check the merged ledger and coverage; if covered, close as resolved/no-op; if a worktree exists and the root is clean, retry only that merge; if the root is dirty, clean/commit the owner's work first. Never merge dirty. Never re-run an exhausted slice or a do-not-repeat pass.
+
+### 8.3 Worktree / merge reconciliation (`noodle worktree list`, final)
+
+| Worktree | Tip | Commits ahead of main | State / action |
+|---|---|---|---|
+| `6-closeout-0-execute-2` | `57c0210` | 0 | Merged via `d2998c5` (`6-closeout-merge`, seq 235–236); clean. |
+| `6-closeout-merge-0-execute` | `532694d` | 0 | Temporary merge worktree; clean; no commits ahead. |
+| `round7-paradigm-shift-1-execute` | `ead898d` | 1 | Stale failed-order stage-1 leftover. `analyze/round7_permute_verify.py` and `analyze/round7_path_lattice.py` blobs are identical to `origin/main`; logs superseded; base 23 commits behind, so merging would bring stale deletions, not a content repair. No-op; prune eligible. |
+| `round8-disjoint-frontier-execution-1-execute` | `9bcafcd` | 1 | Completed-order stage-1 leftover. OCR script blob identical to `03307db` (main); review.md stale; base 7 commits behind. No-op; prune eligible. |
+| `round7-stage1-sweep-recovery-1-execute` | `8cd6ad4` | 3 | ACTIVE order stage 1 (R7-D1/D2), in-flight. Do not merge. Next owner: active recovery stage 1. |
+| `round7-stage1-sweep-recovery-0-execute` | `c7cdccd` | 0 | Merged. |
+| `1-1-execute`, `6-closeout-0-execute`, `9-0-execute` | — | 0 | Clean / current. |
+
+All worktrees are clean (`git status --short` empty). Root checkout clean before and after. No merge was attempted or performed by this order.
+
+### 8.4 Duplicate-dispatch guard
+
+- R7-E/Stage-1 is claimed only by `round7-stage1-sweep-recovery` stage 2 (pending). No other order dispatches it; order 6 mentions R7-E only in a handoff prohibition. The failed `round7-paradigm-shift` order is absent from `orders.json` (archived) and is not re-queued.
+- No order dispatches the same `(phrase, passphrase, path)` slice as the recovery sweep (R7-A2/B, R7-D1/D2, R7-E) or the 82 Phase-2 candidates. Order 6 is 0-derivation and explicitly does not re-run or re-check the 82; this order is read-only 0-derivation; `schedule` is the loop, not a derivation order.
+- No duplicate claim found; the active owner was not killed.
+
+### 8.5 917,196-entropy manifest
+
+No manifest file is tracked. The manifest is generated in memory by the recovery scripts: `r6.preload_prior_entropies()` (458,412 prior) + capture-only R6-A..G (`capture_r6_entropies`, 458,784 new) = 917,196 unique 16-byte entropies. Root is clean and no rebuild/edit was performed. The recovery order is the only consumer; order 6 and order 9 prompts explicitly forbid rebuilding/editing. Manifest untouched.
+
+### 8.6 Next owner / handoff
+
+- **Order 9 stage index 1 (#10 review closeout):** append the closeout to `brain/plans/round8-disjoint-frontier/review.md` (or `brain/learnings/r8-closeout.md`), tick `#9` and `#10` in `todos.md`, commit only the review/closeout doc and `todos.md`, verify clean, emit `stage_yield`.
+- **Loop / next order:** prune stale leftovers `ead898d` / `9bcafcd`; leave the active recovery stage-1 worktree to its owner. The 6-closeout merge is done (`d2998c5`).
+- **Active recovery order:** stage 1 (R7-D1/D2) in flight; stages 2 (R7-E) and 3 (handoff) pending. If a genuinely new slice is required later, dispatch a new order with a new `(phrase, passphrase, path)` unit — do not re-queue.
+
+**0 derivations. No exact match. No secrets. No `.noodle/` or `todos.md` edits.**
