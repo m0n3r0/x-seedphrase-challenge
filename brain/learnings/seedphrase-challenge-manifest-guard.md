@@ -140,4 +140,5 @@ All checks pass; 0 derivations.
   diff. `git status --short` and `git diff --check` clean.
 
 Closeout: #8 fail-closed guard verified; ready for merge (review branch
-`8-1-execute` @ `b1172b8` + this note).
+`8-1-execute` contains #8 merge `b1172b8` and `origin/main` sync `0cf7f57`,
+plus this note).
