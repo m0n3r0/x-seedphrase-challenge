@@ -54,3 +54,55 @@ matching glyphs, so the circled digits use a different font/size.
 - Note: `sweep.sh` uses `solana-keygen recover --prompt-phrase`, which is not a valid flag in the
   installed solana CLI; `analyze/verify.py` is the working deterministic verifier.
 - No candidate phrase has matched the target pubkey yet.
+
+## Phase 4 — encoding/cipher hypotheses (confirmed / refuted)
+
+### Exact badge census (confirmed)
+The numbered markers are **white circular badges (~30x30 px) with dark digits**, not handwritten
+circled numerals. Detector: near-white low-saturation connected components (min>185, max-min<28,
+area 350-900, dark-ring ratio >0.5), cross-checked by center-surround filtering, circular
+template matching, Hough circles (r=12..18), multi-scale scans (r=8..28), and red-blob search.
+Exactly **7** badges exist in `puzzle.jpg`:
+
+| digit | center (1280) | center (1200) | VLM object probes (qwen / gemma) |
+|---|---|---|---|
+| 1 | (1162,448) | (1089,420) | parrot / parrot (on abstract framed art) |
+| 3 | (282,593) | (264,556) | guitar / guitar |
+| 4 | (46,656) | (43,615) | panda vs cat (see "not the cat") |
+| 5 | (1224,769) | (1148,721) | pineapple / pineapple (also book, airplane) |
+| 6 | (517,686) | (485,643) | computer / computer (also scissors, cable) |
+| 9 | (1067,944) | (1000,885) | shoe / sock (also rubber duck, cactus, feathers) |
+| 12 | (157,817) | (147,766) | trophy / cup (also tea) |
+
+Digits 2, 7, 8, 10, 11 are **absent as badges** in this style. A VLM sweep of the 45 strongest
+center-surround peaks (80x80 tiles, 5x upscale, constrained token answer) returned "none" for all
+non-badge peaks. EasyOCR/Tesseract digit sweeps and red-pixel blob analysis found no
+additional marker numbers. Earlier "2 @ (675,933)" was a white digit-like coin/object, not a
+badge (template correlation 0.18 vs 0.62-0.83 for real badges); VLMs disagree on it (2 vs 12).
+
+### `puzzle_1200.jpg` (refuted as alternate source)
+Same 7 badges at 0.9375-scaled coordinates, no extra badges, no alternate content — consistent with
+the earlier 600x600 diff (mean abs 1.34/255). It adds no new digits or details.
+
+### Reading-order / cipher tests (refuted against target)
+- `1+7=8` as a +7 mod-12 step over numbered objects gives order
+  `1,8,3,10,5,12,7,2,9,4,11,6`; starting from the rubber duck at badge 9 gives
+  `9,4,11,6,1,8,3,10,5,12,7,2`. Both are complete permutations of 1..12, so the
+  arithmetic clue is plausibly a step-size hint, but the 5 missing badge numbers prevent a
+  complete object mapping.
+- Deterministic `analyze/verify.py` checks against `TARGET`: consecutive BIP39 words from
+  `duck` (up/down), BIP39 indices 1..12 and 12..1, `step7_1_12`, `duck + 7*k`
+  (k=0..11, step sizes 1..29 in both directions), and `duck + 7` — **all MISMATCH**.
+- Bounded search over 160,000 scene-object phrases using the best partial mapping
+  (1=duck, 2=coin, 3=guitar, 4=panda, 5=book, 6=scissors, 9=shoe, 12=trophy;
+  20 BIP39 object words at positions 7,8,10,11, 4 derivation paths) — **no match**.
+- "start with the duck" cannot be badge 1's object: badge 1 sits on abstract framed art next to a
+  parrot; the duck near the pink note is unnumbered, while a rubber duck sits near badge 9.
+  "not the cat" disambiguates badge 4 (panda/cat/pillow context) toward panda.
+- VLM object labeling on 80x80 5x crops with small-list multiple-choice remains inconsistent
+  between `qwen2.5vl:3b` and `gemma3:4b` (long word lists collapse to a single token), so no
+  reliable full 12-word mapping is obtainable from the visible clues alone.
+
+### Open gap for phases 5-6
+The 5 missing badge numbers (2,7,8,10,11) and their objects are not visually recoverable with
+the available detectors/VLMs; a complete 12-word candidate phrase has not been produced.

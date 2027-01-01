@@ -21,3 +21,7 @@
 
 ## Plans
 - [[plans/index]]
+
+## Learnings
+- [[learnings/seedphrase-challenge-vlm]]
+- [[learnings/seedphrase-challenge-badges]]
