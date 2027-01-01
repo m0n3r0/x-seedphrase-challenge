@@ -111,6 +111,16 @@ duck coin guitar panda book scissors cactus cup shoe cactus cup trophy
 No exact-match solution was found; this review makes no success claim. No secrets committed, no funds
 transferred.
 
+## Cross-check against the later badge census on `main`
+
+After this review was run, a concurrent session updated `data/track-a-visual.md` with an exact
+white-circular-badge census reporting **7** badges: `1, 3, 4, 5, 6, 9, 12` (badge `1` at
+(1162,448) on framed art; `2 @ (675,933)` classified as a digit-like coin, not a badge).
+Our independent probes found `{2, 3, 4, 5, 6, 9, 12}` and missed badge `1`. Intersection is
+`{3, 4, 5, 6, 9, 12}`; the single disagreement (`1` vs `2`) is a concrete item for a
+follow-up check. Both reviews independently converge on the core challenge: only **7** marker
+numbers exist, so a 1..12 mapping is not visually recoverable.
+
 ## Recommendations
 
 1. Prove or disprove the existence of digits `1`, `7`, `8`, `10`, `11` (especially near the duck/cat)
