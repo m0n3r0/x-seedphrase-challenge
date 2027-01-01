@@ -56,4 +56,5 @@
 - [[learnings/seedphrase-challenge-round20-schedule]] — R20 schedule refresh: empty orders-next; #1/#5 gated; no new work since R19
 - [[learnings/seedphrase-challenge-round21-schedule]] — R21 schedule refresh: empty orders-next; #1/#5 gated; R20 record is HEAD, no new work since R20
 - [[learnings/seedphrase-challenge-round22-schedule]] — R22 schedule refresh: empty orders-next; #1/#5 gated; R21 record is HEAD
+- [[learnings/seedphrase-challenge-round23-schedule]] — R23 schedule refresh: empty orders-next; #1/#5 gated; R22 record is HEAD
 - [[learnings/seedphrase-challenge-round13-schedule]] — R13 schedule refresh: empty orders-next, #1/#5 gated
