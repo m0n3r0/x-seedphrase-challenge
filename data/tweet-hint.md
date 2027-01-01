@@ -31,7 +31,7 @@ Attached image: https://pbs.twimg.com/media/Ha5KsIAagAABKKg.jpg?name=orig (1428x
 
 ## Decoded plaintext
 
-> If you are reading this, you're smart. No one claimed the 1000 USDC, so let's make it a simple giveaway 🎁 1000 USDC for 2 people (only verified accounts). Reply or quote tweet with what you're expecting from crypto in 2027, send the tweet to a friend. Thank you for the support, we'll win and have more fun in 2027 together. Happy new year!
+> If you are reading this, you're smart. No one claimed the 100 USDC, so let's make it a simple giveaway 🎁 100 USDC for 2 people (only verified accounts). Reply or quote tweet with what you're expecting from crypto in 2027, send the tweet to a friend. Thank you for the support, we'll win and have more fun in 2027 together. Happy new year!
 
 ## Why it may matter for the puzzle
 
