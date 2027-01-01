@@ -125,3 +125,53 @@ The plan does not re-run R1–R6 families, the 42-mode Tier-B1/B2 slices, the 19
 - [x] Handoff card with exact paths, commits, verifier CLI, forbidden actions in `overview.md §7`.
 - [x] Only `brain/plans/round8-disjoint-frontier/*` and `brain/plans/index.md` committed; no `data/`, `analyze/`, or secrets; `git diff --check` clean.
 - [x] Review-stage commit `docs(round8): review disjoint frontier plan and correct 12! overlap/arithmetic` and `stage_yield` emitted for session `1-1-task-20270101-085030-e4f7ee`.
+
+---
+
+## 8. Round 8 Phase 2 execution — card-level red-string graph (order `round8-disjoint-frontier-execution-0-execute`, session `round8-disjoint-frontier-execution-0-execute-20270101-090148-d19da2`)
+
+**Status:** COMPLETED / NEGATIVE — exit 0, 0 exact matches. 23.7 s wall, 82 exact SLIP-0010 checks (82 derivations on the primary path), 0 bulk PBKDF2/Ed25519 derivations, no OCR, no ASR, no media re-fetch, no `sweep.sh`. Worktree branch `round8-disjoint-frontier-execution-0-execute`; committed script + this record only.
+
+**Precondition / duplication check (0 derivations).** No already-consistent 14-card graph/walk exists in the recovery order's records. `brain/plans/round7-frontier/*`, `data/round7-paradigm-shift.md §6.3–6.4`, and `brain/learnings/seedphrase-challenge-round7.md §4` record the Hough result as a negative (1 frame: 24 segments / 25 nodes / 20 odd-degree; 24 frames: 654 segments / 55 nodes / 102 edges / 2 components / 32 odd-degree), explicitly **not Eulerian** and no walk artifact. The 14-card card-level graph was therefore never derived; segmentation ran rather than skipping at 0 derivations.
+
+**Command (exact).**
+```
+python3 analyze/round8_redstring_graph.py \
+  --frames analyze/out/r7/frames --min-cards 12 --max-seconds 600 --workers 10
+```
+Frames used: the 24 cached scene-2 PNGs `s2_01.png`..`s2_24.png` only (no media download; scene 2 only, not full coverage).
+
+**Observed evidence (logged in `analyze/out/r8/redstring_graph.json`, gitignored).**
+
+| Metric | Value |
+|---|---:|
+| Frames | 24 |
+| Cards expected / atlas | 14 / 14 (2x7 grid from `s2_01.png`) |
+| Stable cards (>=4 frames) | 13 (`C08` unstable, presence 2) |
+| Detections per frame (min / max) | 1 / 14 |
+| Unique red-string edges | 31 |
+| Repeatable edges (>=2 frames) | 25 |
+| Self-loops / dangling endpoints | 240 / 1065 |
+| Graph nodes | 12 |
+| Degree histogram | deg 1×1, 2×1, 3×1, 4×4, 5×4, 8×1 |
+| Components / largest | 1 / 12 |
+| G1 (>=12/14 stable cards) | PASS |
+| G2 (>=1 repeatable edge across >=2 frames) | PASS |
+| G3 (connected walk >=12 cards) | PASS |
+| Walks | C03 duck-pinned: 6 Hamiltonian + 2,000 DFS; C12 no-duck-pin: 5 Hamiltonian + 2,000 DFS; 4,002 unique (11 full / 3,991 partial); Eulerian 0 (>2 odd) |
+| Zero-repeat manifest | 917,196 unique 16-byte entropies (preload 9.2 s + capture 12.4 s; R6 capture raw 7,642,424 / valid 477,151 / new 458,784) |
+| Candidates raw / checksum-valid | 2,978 / 161 |
+| Zero-repeat duplicates / exhausted duck-first | 0 / 79 |
+| Unique candidates | 82 |
+| Provenance (generated / unique) | C03 duck-pinned 79 / 0; C12 no-duck-pin 82 / 82 |
+| Exact checks / derivations | 82 / 82 (via `analyze/verify.py` CLI, `m/44'/501'/0'/0'`) |
+| Exact matches | 0 |
+| Result / seconds | `completed_negative` / 23.7 s |
+
+**Card/position note.** `C01` (senior) is stable across 20 frames but is incident to no repeatable red-string edge, so it is the single unknown position; the 12-word construction inserts `senior` at 11 positions for duck-pinned walks and 12 positions for no-duck-pin walks. `C08` (cocktail shaker) is unstable (2 frames) and is not needed because the graph supplies `C09` (pineapple->fruit) and `C11` (sombrero->hat) as the non-BIP39 slot. The 12 graph nodes are `C02,C03,C04,C05,C06,C07,C09,C10,C11,C12,C13,C14`.
+
+**Interpretation / disjointness.** All 79 duck-pinned candidates were permutations of the three R7-exhausted 11! sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) with `w1=duck`; they were dropped by the mandatory exhausted-duck filter, not re-derived. The 82 unique candidates are non-duck-first orderings implied by highest-degree `C12` walks (10 core + one of `C09`/`C11` + inserted `C01`); they are absent from the 917,196-entropy manifest and from the exhausted duck-first 11! slices. All 82 were checked exactly; 0 matched. This is new `(phrase, passphrase, path)` coverage from a card-identity graph mechanism, not a Hough or R6-A repeat.
+
+**Handoff / artifact.** The artifact is `analyze/out/r8/redstring_graph.json` (gitignored; no `found.txt`). The recovery order's R7-D1 stage, if it runs afterwards, MUST consume this artifact (frames, 14-card atlas, 25 repeatable edges, 12-node adjacency, walks, candidate provenance) and must NOT re-derive the graph or re-run the Hough pass. If the artifact is absent, re-run the exact command above (23.7 s) before any graph-based candidate work. `todos.md` `#1` remains `[ ]`: 0 exact pubkey matches.
+
+**Exit-code contract.** 0 = completed/negative or budget-exhausted partial; 2 = premise failure (G1/G2/G3) or fatal input/dependency error; 4 = exact match (phrase written to gitignored `analyze/out/r8/found.txt`, never committed).
