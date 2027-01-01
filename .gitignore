@@ -10,4 +10,5 @@ analyze/out/
 .DS_Store
 
 # Noodle runtime state
-.noodle/.worktrees/
+.noodle/
+.worktrees/

@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""Extract user and assistant messages from Claude Code conversation JSONL files.
+"""Extract user and assistant messages from Hermes session export JSONL.
 
-Usage: extract-conversations.py <project-dir> <output-dir> [options]
+Expects the output of `hermes sessions export --format jsonl` (one session
+object per line, each with a `messages` list of {role, content} entries).
+
+Usage: extract-conversations.py <export-dir> <output-dir> [options]
 
 Options:
   --batches N        Number of batch manifests to create (default: 5)
-  --from YYYY-MM-DD  Include conversations modified on or after this date
-  --to YYYY-MM-DD    Include conversations modified on or before this date
+  --from YYYY-MM-DD  Include sessions modified on or after this date
+  --to YYYY-MM-DD    Include sessions modified on or before this date
   --min-size BYTES   Minimum file size in bytes (default: 500)
 
-Date filters are composable:
-  --from 2026-02-13 --to 2026-02-13   Exactly Feb 13
-  --from 2026-02-13                    Feb 13 onwards
-  --to 2026-02-13                      Up to and including Feb 13
-
 Output:
-  <output-dir>/000_<uuid>.txt  — extracted messages per conversation
+  <output-dir>/000_<name>.txt  — extracted messages per session file
   <output-dir>/batches/batch_0.txt ... batch_N.txt — file lists for each batch
 """
 
@@ -28,61 +26,71 @@ from datetime import date, datetime
 
 
 def extract_messages(fpath: str) -> list[str]:
-    """Extract user and assistant text messages from a JSONL conversation file."""
+    """Extract user and assistant text messages from a Hermes export JSONL file."""
     messages = []
-    with open(fpath) as f:
+    with open(fpath, encoding="utf-8") as f:
         for line in f:
             try:
                 d = json.loads(line)
             except (json.JSONDecodeError, ValueError):
                 continue
 
-            msg_type = d.get("type", "")
-            msg = d.get("message", {})
-            if not isinstance(msg, dict):
+            # Hermes export: one session per line with a `messages` array.
+            session_messages = d.get("messages")
+            if isinstance(session_messages, list):
+                for m in session_messages:
+                    if not isinstance(m, dict):
+                        continue
+                    role = m.get("role")
+                    if role not in ("user", "assistant"):
+                        continue
+                    content = m.get("content")
+                    texts = []
+                    if isinstance(content, str):
+                        texts.append(content)
+                    elif isinstance(content, list):
+                        for c in content:
+                            if isinstance(c, dict) and c.get("type") in ("text", "input_text", "output_text"):
+                                texts.append(c.get("text", ""))
+                    for t in texts:
+                        clean = t.strip()
+                        if not clean or len(clean) <= 10:
+                            continue
+                        if clean.startswith("<system-reminder>") and clean.endswith("</system-reminder>"):
+                            continue
+                        cap = 3000 if role == "user" else 800
+                        messages.append(f"[{role.upper()}]: {t[:cap]}")
                 continue
 
-            content = msg.get("content", "")
-            texts = []
+            # Bare message-per-line JSONL fallback.
+            role = d.get("role")
+            if role not in ("user", "assistant"):
+                continue
+            content = d.get("content")
             if isinstance(content, str):
-                texts.append(content)
-            elif isinstance(content, list):
-                for c in content:
-                    if isinstance(c, dict) and c.get("type") == "text":
-                        texts.append(c["text"])
-
-            for t in texts:
-                clean = t.strip()
-                if not clean or len(clean) <= 10:
-                    continue
-                # Skip system-reminder-only messages
-                if clean.startswith("<system-reminder>") and clean.endswith("</system-reminder>"):
-                    continue
-
-                if msg_type == "user" and not d.get("isMeta"):
-                    messages.append(f"[USER]: {t[:3000]}")
-                elif msg_type == "assistant":
-                    messages.append(f"[ASSISTANT]: {t[:800]}")
+                clean = content.strip()
+                if clean and len(clean) > 10:
+                    cap = 3000 if role == "user" else 800
+                    messages.append(f"[{role.upper()}]: {content[:cap]}")
 
     return messages
 
 
 def file_mod_date(fpath: str) -> date:
-    """Return the modification date of a file."""
     return datetime.fromtimestamp(os.path.getmtime(fpath)).date()
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Extract messages from Claude Code conversation JSONL files."
+        description="Extract messages from Hermes session export JSONL files."
     )
-    parser.add_argument("project_dir", help="Directory containing .jsonl conversation files")
+    parser.add_argument("project_dir", help="Directory containing Hermes .jsonl export files")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
     parser.add_argument("--batches", type=int, default=5, help="Number of batch manifests (default: 5)")
     parser.add_argument("--from", dest="from_date", type=date.fromisoformat,
-                        help="Include conversations modified on or after this date (YYYY-MM-DD)")
+                        help="Include sessions modified on or after this date (YYYY-MM-DD)")
     parser.add_argument("--to", dest="to_date", type=date.fromisoformat,
-                        help="Include conversations modified on or before this date (YYYY-MM-DD)")
+                        help="Include sessions modified on or before this date (YYYY-MM-DD)")
     parser.add_argument("--min-size", type=int, default=500,
                         help="Minimum file size in bytes (default: 500)")
 
@@ -90,7 +98,6 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
 
-    # Find conversation files, applying size and date filters
     files = []
     for f in glob.glob(f"{args.project_dir}/*.jsonl"):
         if os.path.getsize(f) < args.min_size:
@@ -112,22 +119,20 @@ def main():
         date_desc = f" (from {args.from_date})"
     elif args.to_date:
         date_desc = f" (to {args.to_date})"
-    print(f"Found {len(files)} non-empty conversations{date_desc}", file=sys.stderr)
+    print(f"Found {len(files)} non-empty session exports{date_desc}", file=sys.stderr)
 
-    # Extract messages
     extracted = []
     for idx, fpath in enumerate(files):
         fname = os.path.basename(fpath).replace(".jsonl", "")
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
-            with open(out_path, "w") as out:
+            with open(out_path, "w", encoding="utf-8") as out:
                 out.write("\n\n".join(messages))
             extracted.append(out_path)
 
-    print(f"Extracted {len(extracted)} conversations with content", file=sys.stderr)
+    print(f"Extracted {len(extracted)} sessions with content", file=sys.stderr)
 
-    # Create batch manifests
     batch_dir = f"{args.output_dir}/batches"
     os.makedirs(batch_dir, exist_ok=True)
     batch_size = max(1, (len(extracted) + args.batches - 1) // args.batches)
@@ -137,11 +142,10 @@ def main():
         if not batch_files:
             continue
         manifest = f"{batch_dir}/batch_{b}.txt"
-        with open(manifest, "w") as mf:
+        with open(manifest, "w", encoding="utf-8") as mf:
             mf.write("\n".join(batch_files) + "\n")
-        print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
+        print(f"Batch {b}: {len(batch_files)} sessions", file=sys.stderr)
 
-    # Print output dir for the caller
     print(args.output_dir)
 
 

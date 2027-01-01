@@ -37,7 +37,7 @@ Read `task_types` from mise for every registered task type and its `schedule` hi
 
 ## Routing and Runtime
 
-- Use `routing.defaults` from mise for provider/model unless a stage explicitly overrides `with` or `model`. Prefer the cheapest model that can handle the stage.
+- All stages run through Hermes using its configured default model and provider. Do not set `with` or `model` overrides on stages; `routing.defaults.model` is a sentinel (`hermes-default`) required by Noodle's config validator, not a model name.
 - Always set `"runtime": "process"` on every stage so dispatch routing is explicit. Do not use `sprites`.
 - Every order must include a `rationale` citing the specific scheduling rule or principle that drove its placement.
 

@@ -1,7 +1,7 @@
 ---
 name: ruminate
 description: >-
-  Mine past Claude Code conversations for uncaptured patterns, corrections, and knowledge.
+  Mine past Hermes conversations for uncaptured patterns, corrections, and knowledge.
   Cross-references with existing brain content. Triggers: "ruminate", "mine my history".
 ---
 
@@ -13,31 +13,32 @@ Mine conversation history for brain-worthy knowledge that was never captured. Co
 
 ### 1. Read the brain
 
-Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot-ruminate.md`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
+Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot-ruminate.md`. Pass the snapshot path to each analysis pass. This avoids loading the full brain into the ruminate orchestrator's context.
 
-### 2. Locate conversations
+### 2. Export conversations
 
-Find the project conversation directory:
+Hermes stores sessions in `~/.hermes/state.db`. Export sessions for this project to JSONL:
 
-```
-~/.claude/projects/-<cwd-with-dashes-replacing-slashes>/
+```bash
+mkdir -p "$OUT_DIR"
+hermes sessions export --format jsonl --cwd "$PROJECT_ROOT" "$OUT_DIR/sessions.jsonl"
 ```
 
 ### 3. Extract conversations
 
-Run the extraction script to parse JSONL conversation files into readable text and split into batches:
+Run the extraction script to split the exported sessions into readable text and batches:
 
 ```bash
-python3 .agents/skills/ruminate/scripts/extract-conversations.py "$CONV_DIR" "$OUT_DIR" --batches N
+python3 .agents/skills/ruminate/scripts/extract-conversations.py "$OUT_DIR" "$OUT_DIR/extracted" --batches N
 ```
 
 Choose N based on the number of conversations found: ~1 batch per 20 conversations, minimum 2, maximum 10.
 
-### 4. Spawn analysis team
+### 4. Analyze each batch
 
-Create an agent team (TeamCreate) with N agents (one per batch), each with `subagent_type: general-purpose` and `model: opus`. Run all N in parallel.
+Run N independent analysis passes (one per batch) using the default Hermes model — directly in this session or via Noodle orders. Never pin a different model; the default model from `~/.hermes/config.yaml` is the only one used.
 
-Each agent's prompt should include:
+Each pass should include:
 
 - The batch manifest path (`$OUT_DIR/batches/batch_N.txt`)
 - The output path (`$OUT_DIR/findings_N.md`)
@@ -90,4 +91,4 @@ rm -rf "$OUT_DIR"
 - **Filter aggressively.** Most conversations will have low signal — automated tasks, trivial exchanges, already-captured knowledge. Only surface what's genuinely new and impactful.
 - **Prefer reduction.** If a finding is a special case of an existing brain principle, update the existing note rather than creating a new one.
 - **Quote the user.** When a finding stems from a direct user correction, include the user's words — they carry the most signal about what matters.
-- **Shut down agents** when analysis is complete. Don't leave them idle.
+- **Remove temporary files** when analysis is complete.

@@ -7,7 +7,7 @@ description: >-
 
 # Meditate
 
-**Quality bar:** A note earns its place by being **high-signal** (Claude would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
+**Quality bar:** A note earns its place by being **high-signal** (the agent would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
 
 ## Process
 
@@ -18,19 +18,19 @@ sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
 sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
 ```
 
-Files are delimited with `=== path/to/file.md ===` headers. Also locate the auto-memory directory (`~/.claude/projects/<project>/memory/`).
+Files are delimited with `=== path/to/file.md ===` headers. Also locate Hermes's memory directory (`~/.hermes/memories/`) and the project's `AGENTS.md`.
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn `general-purpose` subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path, CLAUDE.md path.
+Run an analysis pass using the default Hermes model. See `references/pass-specs.md` for the full prompt spec. Inputs: brain snapshot, memory path, AGENTS.md path.
 
-Audits brain notes, CLAUDE.md, and auto-memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
+Audits brain notes, AGENTS.md, and Hermes memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
 
 **Early-exit gate:** If the auditor finds fewer than 3 actionable items, skip step 3 and go directly to step 4.
 
 ### 3. Reviewer (after auditor completes)
 
-Spawn one `general-purpose` subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
+Run one analysis pass using the default Hermes model. See `references/pass-specs.md` for the full prompt spec. Inputs: brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
 
 Combines three concerns in a single pass:
 - **Synthesis**: Proposes missing wikilinks, flags principle tensions, suggests clarifications.
@@ -39,7 +39,7 @@ Combines three concerns in a single pass:
 
 ### 4. Review reports
 
-Present the user with a consolidated summary. See `references/agents.md` for the report format.
+Present the user with a consolidated summary. See `references/pass-specs.md` for the report format.
 
 ### 5. Route skill-specific learnings
 
@@ -57,7 +57,7 @@ Apply all changes directly. The user reviews the diff.
 - **Tensions**: Reword to clarify boundaries
 - **New principles**: Only from the distillation section, only if genuinely independent. Write brain files and update `brain/principles.md`
 - **Merge principles**: Look for principles that are subsets or specific applications of each other — merge the narrower into the broader
-- **CLAUDE.md issues**: Rewrite or delete
+- **AGENTS.md issues**: Rewrite or delete
 - **Stale memories**: Delete or rewrite
 
 ### 7. Housekeep
