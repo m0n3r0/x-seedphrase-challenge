@@ -109,3 +109,22 @@ The §5 record was produced by the prior `round8-asr-audio-0-execute` run. This 
 **Learning — the hallucinated token set is not run-stable.** The two executions produced different repeated sentences (`I'm not going to do it.` / `You're going to be in the next video.` vs the prior `I'm going to have to go.` / `I'm going to go get the dog.`) while sharing the artifact class and `I'm going to get some water.`. A single ASR sample cannot enumerate the hallucination space; the correct protocol is to check whatever tokens each run surfaces and treat the absence of a genuine transcript as the capability gap, not to chase a fixed 7-word list.
 
 **Updated do-not-repeat:** the union of both samples — `{boring, game, have, this, water, what, you, next, video}` — is do-not-repeat for this engine/modality/audio. Do not re-run the ASR pass or either expansion; a re-run needs new audio, a different ASR engine/model family, or a new modality.
+
+---
+
+## 8. Manifest preflight (backlog #8, order `8-0-execute`)
+
+Every R8 sweep must run this before deriving:
+
+```
+python3 analyze/round7_permute_verify.py --capture-only
+```
+
+Exit 0 = healthy 917,196-entropy manifest; exit 2 = missing/short/unavailable
+(abort, 0 derivations). `analyze/manifest_guard.py` enforces the fail-closed
+rule, and the R8 entrypoints (`round8_redstring_graph.py`,
+`round8_everyframe_ocr.py`, `round8_asr_verify.py`) re-check it immediately
+before deriving, so a short manifest aborts with 0 derivations even if the
+preflight was skipped. The manifest is rebuilt in memory each run
+(458,412 prior + 458,784 R6-A..G new = 917,196); no persistent manifest file.
+See [[learnings/seedphrase-challenge-manifest-guard]].
