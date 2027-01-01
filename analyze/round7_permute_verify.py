@@ -20,7 +20,8 @@ Usage:
   python3 analyze/round7_permute_verify.py --sets pineapple_fruit,shaker_mix,sombrero_hat \
       --pin duck --max-seconds 2400 --workers 10
 
-Exit 0 = completed with no exact match; 2 = premise/unpinned failure;
+Exit 0 = completed with no exact match (or healthy capture-only);
+2 = premise/unpinned failure or manifest guard failure (missing/short);
 4 = exact match (found in analyze/out/r7/found.txt, gitignored).
 """
 import argparse
@@ -34,6 +35,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import round6_verify as r6
 import round5_verify as r5
+
+from manifest_guard import (
+    EXPECTED_MANIFEST_ENTROPIES,
+    ManifestGuardError,
+    load_r1_r6_manifest,
+)
 
 WIDX = r6.WIDX
 entropy_if_valid_12 = r6.entropy_if_valid_12
@@ -267,7 +274,29 @@ def selftest():
         TARGET_BYTES = old
 
 
-def main():
+def _load_manifest():
+    """Rebuild the in-memory R1-R6 manifest and fail closed before deriving.
+
+    Returns (seen, tier_b2_prior, s0_added, dt, cap_stats, cap_dt).  Raises
+    ManifestGuardError (process exit 2) when the manifest is missing or short;
+    no sweep/derivation has started by the time it raises.
+    """
+    print("preloading Rounds 1-6 entropies ...", flush=True)
+    print("capturing R6-A..G entropies capture-only ...", flush=True)
+
+    def _on_prior(seen, s0_added, dt):
+        print(f"prior entropies={len(seen)} (stage0 added={s0_added}) in {dt:.1f}s",
+              flush=True)
+
+    seen, tier_b2_prior, s0_added, dt, cap_stats, cap_dt = load_r1_r6_manifest(
+        expected=EXPECTED_MANIFEST_ENTROPIES, label="R1-R6 manifest",
+        on_prior=_on_prior)
+    print(f"R6 capture: raw={cap_stats['raw']:,} valid={cap_stats['valid']:,} "
+          f"unique_total_after_capture={len(seen):,} in {cap_dt:.1f}s", flush=True)
+    return seen, tier_b2_prior, s0_added, dt, cap_stats, cap_dt
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--sets", default="pineapple_fruit,shaker_mix,sombrero_hat")
     ap.add_argument("--pin", choices=["duck", "none"], default="duck")
@@ -278,28 +307,27 @@ def main():
                     help="rebuild the R6 entropy manifest capture-only (0 derivations)")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--list-sets", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     if args.list_sets:
         for name, words in SETS.items():
             print(f"{name}: {' '.join(words)}")
         return 0
     if args.selftest:
+        # Explicit planted-phrase pipeline self-test: it does not build the
+        # R1-R6 manifest and is not an R8 sweep, so the fail-closed guard
+        # intentionally does not apply here.
         return selftest()
 
     global _G_SEEN
     t_start = time.time()
     print(f"target={r6.TARGET}", flush=True)
-    print("preloading Rounds 1-6 entropies ...", flush=True)
-    seen, tier_b2_prior, s0_added, dt = r6.preload_prior_entropies()
+    try:
+        seen, tier_b2_prior, s0_added, dt, cap_stats, cap_dt = _load_manifest()
+    except ManifestGuardError as exc:
+        print(f"MANIFEST GUARD FAILURE (exit 2): {exc}", file=sys.stderr, flush=True)
+        return 2
     _G_SEEN = seen
-    print(f"prior entropies={len(seen)} (stage0 added={s0_added}) in {dt:.1f}s",
-          flush=True)
-
-    print("capturing R6-A..G entropies capture-only ...", flush=True)
-    cap_stats, cap_dt = capture_r6_entropies(seen)
-    print(f"R6 capture: raw={cap_stats['raw']:,} valid={cap_stats['valid']:,} "
-          f"unique_total_after_capture={len(seen):,} in {cap_dt:.1f}s", flush=True)
     if args.capture_only:
         print(f"CAPTURE-ONLY OK: manifest={len(seen):,} unique 16-byte entropies")
         return 0

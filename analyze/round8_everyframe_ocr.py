@@ -57,6 +57,10 @@ sys.path.insert(0, REPO)
 import verify as V                      # noqa: E402  exact SLIP-0010 checker
 import round6_verify as r6              # noqa: E402  wordlist / entropy / cores
 import round7_permute_verify as r7p     # noqa: E402  capture-only R6 manifest
+from manifest_guard import (            # noqa: E402  (fail-closed 917,196 guard)
+    ManifestGuardError,
+    load_r1_r6_manifest,
+)
 import round8_redstring_graph as rg     # noqa: E402  card ids / walk conventions
 
 TARGET = "6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV"
@@ -530,11 +534,15 @@ def candidates_from_orders(orders, new_word):
 # ---------------------------------------------------------------------------
 
 def build_manifest():
-    """Capture-only 917,196-entropy prior set (0 PBKDF2/Ed25519 calls)."""
+    """Capture-only 917,196-entropy prior set (0 PBKDF2/Ed25519 calls).
+
+    Fails closed (ManifestGuardError -> exit 2) if the manifest is missing or
+    short; the in-memory manifest is rebuilt from the R1-R6 generators every run.
+    """
     t0 = time.time()
-    seen, _tier_b2_prior, _s0_added = r6.preload_prior_entropies()
-    cap_stats, cap_dt = r7p.capture_r6_entropies(seen)
-    return seen, time.time() - t0, cap_stats
+    seen, _tier_b2_prior, _s0_added, _dt, cap_stats, cap_dt = load_r1_r6_manifest(
+        label="R1-R6 manifest")
+    return seen, time.time() - t0, cap_stats, cap_dt
 
 
 def phrase_entropy(phrase):
@@ -851,7 +859,10 @@ def main():
     verified = []
     if candidates and not args.no_verify:
         t0 = time.time()
-        seen, man_dt, cap_stats = build_manifest()
+        try:
+            seen, man_dt, cap_stats, cap_dt = build_manifest()
+        except ManifestGuardError as exc:
+            die(f"zero-repeat manifest guard failure (exit 2): {exc}")
         result["manifest"] = {"total_entropies": len(seen),
                              "preload_seconds": round(man_dt - cap_dt, 2),
                              "capture_seconds": round(cap_dt, 2),

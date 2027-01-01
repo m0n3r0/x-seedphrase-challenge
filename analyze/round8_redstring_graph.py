@@ -36,6 +36,10 @@ sys.path.insert(0, REPO)
 import verify as V                      # noqa: E402  (exact SLIP-0010 checker)
 import round6_verify as r6              # noqa: E402  (wordlist / entropy / CORK_ORDERS)
 import round7_permute_verify as r7p     # noqa: E402  (capture-only R6 entropy manifest)
+from manifest_guard import (            # noqa: E402  (fail-closed 917,196 guard)
+    ManifestGuardError,
+    load_r1_r6_manifest,
+)
 
 TARGET = "6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV"
 DEFAULT_PATH = "m/44'/501'/0'/0'"
@@ -451,9 +455,13 @@ def phrase_entropy(phrase):
 
 
 def build_seen_manifest():
-    """Capture-only 917,196-entropy prior set (0 PBKDF2/Ed25519 calls)."""
-    seen, _tier_b2_prior, _s0_added, dt = r6.preload_prior_entropies()
-    cap_stats, cap_dt = r7p.capture_r6_entropies(seen)
+    """Capture-only 917,196-entropy prior set (0 PBKDF2/Ed25519 calls).
+
+    Fails closed (ManifestGuardError -> exit 2) if the manifest is missing or
+    short; the in-memory manifest is rebuilt from the R1-R6 generators every run.
+    """
+    seen, _tier_b2_prior, _s0_added, dt, cap_stats, cap_dt = load_r1_r6_manifest(
+        label="R1-R6 manifest")
     return seen, len(seen), dt, cap_dt, cap_stats
 
 
@@ -706,6 +714,8 @@ def main():
     t_manifest = time.time()
     try:
         seen, manifest_total, preload_dt, cap_dt, cap_stats = build_seen_manifest()
+    except ManifestGuardError as exc:
+        die(f"zero-repeat manifest guard failure (exit 2): {exc}")
     except Exception as exc:
         die("zero-repeat manifest build failed (filter is mandatory): %s" % exc)
     log("manifest: prior+capture=%d unique 16-byte entropies (preload %.1fs, capture %.1fs)"
