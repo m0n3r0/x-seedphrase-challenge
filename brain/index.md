@@ -51,4 +51,5 @@
 - [[learnings/seedphrase-challenge-round15-schedule]] — R15 schedule refresh: empty orders-next; #1/#5 still gated; no new work since R14
 - [[learnings/seedphrase-challenge-round16-schedule]] — R16 schedule refresh: empty orders-next; #1/#5 gated; stale recovery queue still not re-dispatched
 - [[learnings/seedphrase-challenge-round17-schedule]] — R17 schedule refresh: empty orders-next; #1/#5 gated; three stale branches inventoried, none mergeable as-is
+- [[learnings/seedphrase-challenge-round18-schedule]] — R18 schedule refresh: empty orders-next; #1/#5 gated; recovery queue still not re-dispatched (R7-E/D1/D2/#6 handoffs all in main)
 - [[learnings/seedphrase-challenge-round13-schedule]] — R13 schedule refresh: empty orders-next, #1/#5 gated
