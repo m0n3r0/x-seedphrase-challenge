@@ -37,6 +37,7 @@
 - [[learnings/seedphrase-challenge-round7-design]]
 - [[learnings/seedphrase-challenge-round7-d1-d2-recovery]]
 - [[learnings/seedphrase-challenge-round7-e-wallet-scope]]
+- [[learnings/seedphrase-challenge-round7-stage1-repair-closeout]]
 - [[learnings/seedphrase-challenge-round7]]
 - [[learnings/seedphrase-challenge-round8]]
 - [[learnings/seedphrase-challenge-round7]] — Round 8 Phases 2–3 final record (§11)

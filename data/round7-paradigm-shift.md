@@ -691,3 +691,97 @@ path lattice.
   inbound senders; otherwise expand the candidate pool, not the path lattice.
   Do not re-run the old 48,128 x 767 or 4,864 x 5 x 767 slices.
 - `todos.md` #1 stays `[ ]` (no exact pubkey equality).
+
+---
+
+## 13. Round 7 Stage 1 repair closeout — recovery ledger check and disposition (stage 0)
+
+Session `round7-stage1-repair-closeout-0-execute-20270101-110116-af3534`, worktree
+`.worktrees/round7-stage1-repair-closeout-0-execute`, base `7a88ea9` (= local main;
+`origin/main` is `d2998c5`, 8 commits behind — the round7 commits are local-only).
+**0 derivations.** No R7-E, D1/D2, 11!/12!/C(14,12), `sweep.sh`, manifest rebuild/edit,
+media/ASR/OCR, or fund-transfer work was run. This stage is a read-only ledger check and
+disposition record; all work it records is already on `main`.
+
+### 13.1 Ledger check (exact commands / outputs)
+
+| # | Check | Command | Result |
+|---|---|---|---|
+| 1 | Root clean / on main | `git status --short` (root) | empty output, exit 0; `main` at `7a88ea9`; `git log --oneline -3 main` = `7a88ea9`, `3c3f135`, `02263f4` |
+| 2 | R7-E commit on main | `git merge-base --is-ancestor 7a88ea9 main` | exit 0 |
+| | | `git show --stat --oneline 7a88ea9` | `feat(round7): add R7-E wallet-scope new slices and E1 ledger record` — `analyze/round7_e_wallet_scope.py` (+264), `brain/index.md` (+1), `brain/learnings/seedphrase-challenge-round7-e-wallet-scope.md` (+73), `data/round7-paradigm-shift.md` (+179/-1). Exactly the four expected files. |
+| 3 | D1/D2 merge on main | `git merge-base --is-ancestor 02263f4 main` / `... 8cd6ad4 main` | both exit 0 |
+| | | `git show --stat --oneline 02263f4` | `merge(round7): stage 1 D1/D2 recovery results` — `round7_d1_orders.py` (+710), `round7_d2_pinning.py` (+349), `brain/index.md` (+1), `...round7-d1-d2-recovery.md` (+55), `data/round7-paradigm-shift.md` (+111/-1). `8cd6ad4` carries the three D1/D2 content commits (`e627b60`, `6e2d6f4`, `8cd6ad4`). |
+| 4 | repair-1 branch/worktree | `git branch --list 'round7-stage1-sweep-recovery-repair-1*'` | empty — branch absent |
+| | | `git worktree list \| grep repair-1` | no match — worktree cleaned |
+| | | `git merge-base --is-ancestor 832ee32 main` | exit 0 (repair-0 commit, second parent of `02263f4`) |
+| | | `git log --oneline -3 832ee32` | `832ee32 docs(noodle): close #10 review and tick #9/#10 (0 derivations)`, `399009d ...`, `d2998c5 ...` |
+
+The loop's `merge check: exit status 128` is a **bookkeeping/pre-check failure, not a work
+failure**: the repair-1 branch/worktree no longer exists because the cook committed its work to
+`main` (`7a88ea9` R7-E; `02263f4` D1/D2) and cleaned it. Nothing was lost; no re-merge was
+attempted (none needed, and the branch cannot be merged). This stage's branch is
+`round7-stage1-repair-closeout-0-execute`.
+
+| 5 | Duplicate owners | superseded order `round7-stage1-sweep-recovery` (stage 1 `active`, stages 2/3 `pending`) | Its D1/D2 is merged (`02263f4`); its R7-E/handoff are superseded by `7a88ea9`. If the loop re-dispatches it, **skip D1/D2/R7-E/handoff — do not re-run**. No commit on `main` after `7a88ea9` claims R7-E or D1/D2 (`git log --oneline -12`). (`.noodle` not read per session rules; git ledger + task context.) |
+| 6 | todos.md | `grep -nE '^\s*#?\s*[1769][.)]\s' todos.md` | lines in §13.3 |
+| 7 | Disposition | — | stage 1 recovered by commit-to-main, no merge/re-run; order closeout is stage 1 only; #7 close-as-negative is stage 1's job. |
+
+### 13.2 Already-on-main record (no re-run)
+
+- **R7-E (`7a88ea9`):** E1 negative/unfunded (target not the sweep destination `FUHR6...`, not shown
+  as a child/change of `2bdMuaNz...`; R1's only 0.1 SOL recipient is `FUHR6...`); E2 new slices
+  **29,080,038 derivs / 0 hits / 248.3 s** (12,914 Tier-1 phrases = 9,905,038 derivs; plus 5,000
+  anchors x 5 = 19,175,000 derivs); old slices 48,128 x 767 (36,914,176) and 4,864 x 5 x 767
+  (18,653,440) skipped, not re-derived; E3 not run (no R1 mnemonic; seed not recoverable). No
+  exact match, no `found.txt`.
+- **D1/D2/D3 (`02263f4`):** D2 record with **0 derivations** (91/247/268/716/91; top 3
+  `pineapple_fruit` 34.0, `sombrero_hat` 34.0, `shaker_mix` 33.0); D1 negative (402 orders,
+  63,476 unique / **190,428 derivs** / 73.5 s / exhausted / 14 skips); D3 skipped per
+  orphan-complete; `--pin duck` pins `senior`, not `duck` (recorded caveat).
+- No exact match; `todos.md` #1 remains `[ ]`; no seed/private key/keypair committed.
+
+### 13.3 todos.md exact lines (start state)
+
+```
+6:1. [ ] find the secret key
+11:6. [x] turn every-frame OCR (both official videos), the ASR transcript, and any reply-thread text into a pinned 12-word set or ranked shortlist, then feed it to item 5; reuse recorded transcripts, no media re-fetch (shortlist 9287aff; handoff + postmortem 532694d)
+12:7. [ ] trace the Round-1 wallet -> target funding chain (funder JfbazYjSvt6ZP1pGzPQjicemzpq4r6khwmFAGnq41Eb, the 0.1 SOL transfers, sweep destination) and expand the candidate pool/child paths only if the target is shown to be a derivative; R7-E already covered 767 paths on the R6 pool
+14:9. [x] repair noodle recovery: requeue pending stages of failed orders, retry merges once the root checkout is clean, and block duplicate dispatch of R7-E/Stage-1 by checking the merged ledger; record the fix and merge-failure postmortem in brain/learnings (ledger closeout 399009d)
+15:10. [x] independent review of the gated-12! plan and the ASR/OCR output before dispatch; require a pinned set, an explicit budget, and a stop rule; no sweep on an unpinned set (review da434a5/b701e85; NO-GO; #5 gated)
+```
+
+`#1` `[ ]` (no exact match); `#7` `[ ]` at start; `#6`/`#9`/`#10` `[x]`. This stage closes `#7`
+negative (§13.4) and leaves `#1` open.
+
+### 13.4 #7 disposition — closed negative
+
+The trace is complete and the derivative-link condition is not met, so no candidate-pool expansion
+or child-path derivation is warranted: target `6tCQWcf...` first inbound is 2026-12-31T13:15:36Z /
+slot 488206836 / `jXBR...` (100 USDC to ATA `HZaEAASU...`), after the R1 SOL sweep (11:19:19Z /
+slot 488174569 / `3fBY...`) and the 11:21:26Z Jupiter swap; none of the target's 13 inbound txs is
+from `FUHR6...`; `FUHR6...` moved 324,173,798 -> 424,149,939 (+99,976,141 lamports) in exactly
+`3fBY...` and is **not** the target; R1's only 0.1 SOL recipient is `FUHR6...`; public data does
+not show the target as a child/change of R1; E3 found no R1 mnemonic/key, so the seed is not
+recoverable. Corrections: 11:06:57Z is 100 USDC (not 0.1 SOL); the sweep is 11:19:19Z (not
+11:21:26Z); "8 min" is not exact (6m16s SOL, 10m36s USDC). Result: **negative / unfunded link**;
+next, only on new evidence, is the on-chain trace/candidate-pool expansion, not the path lattice.
+
+### 13.5 Zero-derivation guarantee and guard
+
+Not run: R7-E (29,080,038 derivs), D1/D2 (190,428), 11!/12!/C(14,12), `sweep.sh`, manifest
+rebuild/edit, media/ASR/OCR, any fund transfer, any merge of a nonexistent worktree/branch, any
+commit of others' work. All git commands were read-only (`status`, `log`, `show`,
+`merge-base --is-ancestor`, `branch --list`, `worktree list`, `rev-parse`).
+
+- If the loop re-dispatches the superseded `round7-stage1-sweep-recovery`: stage 1 is merged,
+  R7-E/handoff are superseded — skip D1/D2/R7-E/handoff, do not re-run. A pre-check `exit 128`
+  is bookkeeping, never lost work.
+- If the root becomes dirty, stop and record the exact blocker; never commit/stash others' work.
+- No merge, no force, no compute.
+
+### 13.6 Files changed
+
+`brain/learnings/seedphrase-challenge-round7-stage1-repair-closeout.md` (new), `brain/index.md`
+(one Learnings line), this §13, and `todos.md` (#7 ticked `[x]` negative; #1 stays `[ ]`).
+No `analyze/` outputs, no generated artifacts, no secrets.
