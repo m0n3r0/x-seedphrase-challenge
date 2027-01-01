@@ -1,7 +1,7 @@
 # Round 6 (Stage 0) — External/On-Chain Recon, Compositing Forensics & Disjoint Stage-1 Paradigm Specs
 
 Target wallet: `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`
-Status: **unsolved (Stage 0 complete — ready for Stage 1 two-tier checksum-accelerated sweep)**. No exact pubkey match was found in Stage-0 sanity probes; `todos.md` item `#1` remains `[ ]`; no secrets recovered or committed; `sweep.sh` not executed.
+Status: **unsolved (Stage 0 + Stage 1 complete — `4,924,128` zero-repeat derivations across 42 Solana modes & 19 passphrases -> 0 exact matches)**. `todos.md` item `#1` remains `[ ]`; no secrets recovered or committed; `sweep.sh` not executed.
 
 ---
 
@@ -252,3 +252,45 @@ All 21 modes below were cross-checked in Python on `"abandon"*11 + "about"` (`pa
 3. Enforce global 16-byte entropy deduplication across all 7 families (`R6-A..R6-G`) and exclude prior Round-5 / Stage-0 probes.
 4. Keep wall-clock bounded (`--max-seconds 260`), print exact per-family raw/valid/unique/derivation/time stats, and append Stage-1 results directly to `data/round6-paradigm-shift.md`.
 5. **Only mark `todos.md` item `#1` `[x]` on an exact verified pubkey match to `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`. Never commit seed phrases, private keys, or keypair files; never run `sweep.sh`.**
+
+---
+
+## 6. Stage 1 — Two-Tier Checksum-Accelerated Verification Sweep (`analyze/round6_verify.py`)
+
+Status: **UNSOLVED (`0` exact matches)**. Target: `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`.
+Command: `python3 analyze/round6_verify.py --max-seconds 280` (10 workers via `multiprocessing.get_context("fork")`, macOS `CommonCrypto` PBKDF2-HMAC-SHA512 + `cryptography` Ed25519; completed cleanly in **178.6s** with zero timeouts).
+
+### 6.1 Pre-Sweep Self-Test & Zero-Repeat Guarantees
+- **`--self-test` passed (`42/42` distinct modes):** Verified BIP39 4-bit checksum + `O(128)` `11->12th`-word completion, bit-exact parity of `CommonCrypto` PBKDF2 vs `Mnemonic.to_seed` on empty & non-empty passphrases, exact pubkey match against **all 21** §4.3 NEW Round-6 test vectors, empty intersection between `TIER_A_MODES (3)`, `R5_OTHER_MODES (18)`, and `R6_NEW_MODES (21)` (`42` distinct derived pubkeys on `"abandon"*11 + "about"`), and fast shared-prefix tree parity for `_check_tier_a_seed`, `_check_tier_b_remaining_39`, and `_check_r6_new_21`.
+- **Exact zero-repeat preload (`8.94s`):** Pre-populated `seen_entropies` with **`458,412` prior 16-byte entropies** (`457,368` from Phase 5 + Round 3 + Round 5, `2` valid from Round 4, and `1,042` reconstructed Stage-0 Corkboard/Hint-1 probe core) so **zero `(phrase, passphrase, path)` triples** were repeated across Rounds 1–6 or between Tier A and Tier B.
+
+### 6.2 Exact Per-Family & Per-Tier Sweep Counts
+
+#### Tier A — Bulk Sweep (`3` primary Solana paths: `m/44'/501'/0'/0'`, `m/44'/501'/0'`, `raw:seed[:32]`, `passphrase=""`)
+| Family | Disjoint Mechanism Swept | Raw Screened | Checksum-Valid | Unique Checked | Tier-A Derivs (`x3`) | Time | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| `R6-A_corkboard` | Corkboard 14-choose-12 drop-2 resolutions (`A1a/A1b`, all `C(14,12)` non-confirmed drop-2 physical 2x7 orders, 12 `CORK_ORDERS`, 24 rotations, 66 swaps + 132 single-element moves, exhaustive 12-slot 2048-word completions), `A1c` (6-odd-fixed x `6!=720` even perms + 5-confirmed-fixed x `7!=5,040` perms), `A2` (`w1=duck, senior(1)->8` + `1<->3` + `±7 mod 12` + `idx(w8)=idx(w1)+idx(w7)`), `A3` Video-Scene 1–6 story chronology + `11->12th` 2048-word completions | `2,334,786` | `145,573` | `133,868` | `401,604` | `19.5s` | no match |
+| `R6-E_banner_arith` | Monitor banner words (`follow, hard, okay, start, will`) injected into Corkboard (incl. `follow` at slot 12, `hard+okay+follow` cores, 11->12th 2048-word completions) & Badge+Hint1 anchors; `1+7=8` BIP39 index arithmetic (`idx(w1)+idx(w7)+off` & `idx(w1)+7+off`) on Corkboard + Hint-1; literal `17.8K` BIP39 index words (`bind, bike, biology, bird, teach, taxi, team, acquire, across, abstract, absurd`) | `300,806` | `18,762` | `17,286` | `51,858` | `2.6s` | no match |
+| `R6-B_counts_dups` | Count-encoded pools on `{2,7,8,10,11}` paired with 7-badge anchors (requiring `>=2` Hint-1/CCTV words), R1a, and Corkboard `{1,3,4,5,6,9,12}`; explicit duplicate-word hypotheses (`2x duck/cactus/key/clock/hat/wine/senior/army/globe`, `w8==w1`, `w8==w7`) | `987,808` | `61,787` | `61,761` | `185,283` | `9.0s` | no match |
+| `R6-C_wider_badges` | All 36 NEW Badge-6 PC-tower BIP39 words + full wider semantic pools on Badges `{1,3,4,5,9,12}` x Hint-1 `{army,menu,senior,horn}+duck` (R1a, R3 `-7 mod 12`, Direct + duck-rotation); CAM-02 CCTV model (`Badge6=alien`, `Badge5=globe/world/earth/planet/fruit`); exhaustive 1-badge 2048-word completions at Badge 6 & all other badge slots | `1,452,240` | `90,354` | `85,626` | `256,878` | `12.5s` | no match |
+| `R6-D_rebus_len_ltr` | 32 BIP39 compound/rebus scene words injected into Corkboard & Badge+Hint1; exact length-sum rule `len(w1)+len(w7)==len(w8)` (filtered across all 2048 words at slot 8) & badge-digit-as-length filter (`3..6` len); A1Z26 initial-letter sum `init(w8)=init(w1)+init(w7) mod 26` + sticky-note/banner acrostic initial filters | `1,147,876` | `71,762` | `71,559` | `214,677` | `11.1s` | no match |
+| `R6-G_unordered` | Non-numbered orderings of `{duck,army,menu,senior,horn}` + 7 official pool words: `G1` 14 spatial orders in `puzzle.jpg` (Duck A & B, Y/X/CW/CCW/spiral/NN across `C(13,7)=1,716` sets + explicit 7-badge+Hint1+duck sets), `G2` 8 lexical/length orders across `C(17,7)=19,448` sets (+ no-duck `C(13,8)`), `G3` exhaustive `11->12th` 2048-word completions on `C(9,6)=84` x 7 orders | `1,418,908` | `88,913` | `88,684` | `266,052` | `12.7s` | no match |
+| **Tier A Subtotal** | **6 disjoint Stage-0 families (`~6,807 valid/s`, `~113k raw/s` on 10 cores)** | **`7,642,424`** | **`477,151`** | **`458,784`** | **`1,376,352`** | **`67.4s`** | **no match** |
+
+#### Tier B — Deep Alt-Derivation & Passphrase Sweep (`R6-F`)
+| Tier-B Slice | Candidate Set & Modes Swept (Zero Overlap with Tier A & Prior Rounds) | Unique Checked | Modes / Passphrases | Derivations | Time | Result |
+|---|---|---:|---|---:|---:|---|
+| `TierB1_rem39` | Top `55,000` high-conviction new Round-6 phrases (`R6-A: 22k, R6-E: 12k, R6-C: 6k, R6-G: 6k, R6-B: 5k, R6-D: 4k`), `passphrase=""` | `55,000` | `39` remaining modes (`18` other R5 + `21` NEW R6 incl. `sha256:phrase`, `sha256:entropy`, `slip0010:m`, `raw:seed[32:]`, `1'..5'`, change/5-level, unhardened/short Sollet, 3 BIP32-secp256k1) | `2,145,000` | `34.9s` | no match |
+| `TierB2_prior_new21` | Prior high-conviction anchors (`5,000` R5 `R1a` + `5,000` R5 `R7` + `1,042` Stage-0 Corkboard/Hint1 probes), `passphrase=""` | `11,042` | `21` NEW Round-6 modes ONLY (0 overlap with R5's 21 modes) | `231,882` | `4.2s` | no match |
+| `TierB3_19passphrase` | Stratified top `20,542` phrases across all 6 new families (`R6-A: 8k, R6-E: 4k, R6-G: 2.5k, R6-C: 2k, R6-B: 1.5k, R6-D: 1.5k`) + `1,042` Stage-0 probes | `20,542` | `19` non-empty §4.3 image/video/banner passphrases x `3` primary Solana paths | `1,170,894` | `63.1s` | no match |
+| **Grand Total (Stage 1)** | **Preload `8.94s` + Tier A `67.4s` + Tier B `102.2s` (0 repeated triples)** | **`458,784` new** | **42 Solana modes + 19 passphrases** | **`4,924,128`** | **`178.6s`** | **NO MATCH** |
+
+### 6.3 Do-Not-Repeat Bounds & Remaining Search Frontier
+- **Do NOT repeat** any of the 6 Tier-A families (`R6-A, R6-E, R6-B, R6-C, R6-D, R6-G`), the 42 derivation modes on their Tier-B1/B2 slices, or the 19 non-empty §4.3 passphrases on their Tier-B3 stratified slices. Combined with Rounds 1–5 + Stage-0 sanity probes, over **`43.5M` distinct Solana derivations** have returned zero matches to `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`.
+- **Key negative proof established by Stage 1:**
+  1. Neither keeping the 11 exact BIP39 Corkboard words with any 12th BIP39 word (via 12-slot unrestricted 2048-word completions), nor permuting all 6 even slots (`6!=720`) or all 7 non-confirmed slots (`7!=5,040`) around `{1:senior, 3:duck, 5:horn, 7:army, 9:menu}` (or relocated `w1=duck, 8=senior`), nor reading the 14-card corkboard in any physical 2x7/rotation/swap/story order matches.
+  2. Neither plugging Hint-1 `{army, menu, senior, horn} + duck` into `puzzle.jpg`'s 7 badges (even across all 36 NEW Badge-6 words, CAM-02 `alien/globe`, and exhaustive 1-badge 2048-word completions), nor sorting the official pool spatially/alphabetically/by length, nor switching to any of the 21 new derivation modes (`sha256:phrase`, `sha256:entropy`, `slip0010:m`, `raw:seed[32:]`, Ledger/Solflare `1'..5'`, unhardened, BIP32-secp256k1) or 19 banner/image passphrases matches.
+- **What remains genuinely unsearched (for any future Round 7):**
+  1. **Unconstrained ordering of the 12 words (if the Corkboard's red tags and `puzzle.jpg`'s 7 badges are BOTH decoys or use a non-obvious permutation rule):** Even if all 12 words are known, `11! ≈ 39.9M` permutations (`~2.5M` checksum-valid) is only tractable once the **exact 12-word set** is pinned down (12 words -> `2.5M` valid on Tier A takes ~`6 minutes` on 10 cores — completely feasible if the exact 12-word set is confirmed!).
+  2. **Re-inspecting the Final Hint video (`final_hint_1080p.mp4`) specifically for:** (a) the **exact red string graph** connecting Corkboard Polaroids (a literal graph walk on the corkboard), (b) **audio track / speech / Morse / spectrogram** of both `hint1_video` (`fZdJXoKtF5CDgfdL.mp4`) and `final_hint_1080p.mp4` (Stage 0 audited visual frames via VLM, not audio!), and (c) **missing/misidentified non-obvious objects** (e.g., which exact 12 BIP39 words appear across ALL 3 media: `puzzle.jpg` + `hint1` + `final_hint` — remember `senior` and `menu` were confirmed in `puzzle.jpg` despite not looking like literal labeled badges).
+  3. **Non-English BIP39 wordlists** (e.g., French — note `@inno_sol` wrote `"use your humain brain!"` — `"humain"` is the French spelling of `"human"`!) or **multi-word/contextual clues** from the X reply threads once authenticated access is available.

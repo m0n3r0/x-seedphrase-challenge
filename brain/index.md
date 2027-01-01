@@ -33,3 +33,4 @@
 - [[learnings/seedphrase-challenge-round5-verify]]
 - [[learnings/seedphrase-challenge-tweet-ciphers]]
 - [[learnings/seedphrase-challenge-round6-recon]]
+- [[learnings/seedphrase-challenge-round6-verify]]
