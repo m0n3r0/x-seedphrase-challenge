@@ -16,8 +16,8 @@ no new commit, learning, backlog change, or artifact since R22.
 
 **Failed-order disposition (details carried into this round): do not re-queue any.**
 - Order `6` (backlog #6 fold): stage 0 completed (shortlist) and stage 1 failed (handoff/postmortem), but both outputs are in `main` — shortlist/handoff at `532694d`, follow-up at `57c0210`, postmortem `brain/learnings/noodle-recovery-postmortem.md`. The failed stage is stale metadata; re-running would repeat a completed handoff.
-- Order `round7-stage1-sweep-recovery-repair`: stage 1 completed (merge of D1/D2) and stage 2 failed (R7-E), but R7-E is in `main` at `d6c6f1a` (29,080,038 derivs, 0 hits) and todo #7 records it complete (`7a88ea9`). The failed stage is stale; re-running would duplicate R7-E.
-- Order `round7-stage1-sweep-recovery` still shows stage 1 `completed` and stages 2–3 `pending` metadata in `orders.json`, but its outputs are merged (`8cd6ad4`/`02263f4`, `d6c6f1a`, `57c0210`, closeout `399009d`). Those pending stages are stale, not live work.
+- Order `round7-stage1-sweep-recovery-repair`: stage 0 `completed`, stage 1 `failed` (merge check), and stage 2 `pending` (R7-E), but R7-E is in `main` at `d6c6f1a` (29,080,038 derivs, 0 hits) and todo #7 records it complete (`7a88ea9`). The failed/pending stages are stale; re-running would duplicate R7-E.
+- Order `round7-stage1-sweep-recovery` still shows stage 0 `completed`, stage 1 `active` (R7-D1/D2), and stages 2–3 `pending` metadata in `orders.json`, but its outputs are merged (`8cd6ad4`/`02263f4`, `d6c6f1a`, `57c0210`, closeout `399009d`). Those active/pending entries are stale, not live work.
 
 **State check:** `git status` clean; HEAD `6746371` = `origin/main` (the R22 record,
 14:15:58Z). `todos.md` `#1`/`#5` `[ ]`, `#2`–`#4`/`#6`–`#10` `[x]`.
@@ -31,9 +31,7 @@ schedule) is stale ledger metadata from before the failed orders were archived; 
 loop has only the scheduler cook. 1 of 4 slots is free but not spendable (nothing
 unclaimed).
 
-**Ledger mechanics (observed, unchanged from R19–R22):** `orders.json` still lists the
-recovery order and `6`/`repair` (`failed`, pending stage 3) even after an empty schedule
-is promoted. The loop consumes and deletes `orders-next.json` on promotion; a scheduler
+**Ledger mechanics (observed, unchanged from R19–R22):** `orders.json` still lists the recovery order (stage 1 `active`, stages 2–3 `pending`) and `6`/`repair` (`failed`) even after an empty schedule is promoted. The loop consumes and deletes `orders-next.json` on promotion; a scheduler
 should not re-create a stale recovery order to "clean up" the ledger; idle instead.
 
 **Stale recovery queue — still not re-dispatched (R14–R23 diagnosis stands):**
