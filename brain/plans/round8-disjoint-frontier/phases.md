@@ -18,6 +18,8 @@ git -C /Users/user/m0n3r0/x-seedphrase-challenge log --oneline -5 cbc5255
 ```
 Static reads (no fetches, no derivations): `brain/learnings/seedphrase-challenge-round7.md`, `data/round6-paradigm-shift.md §6.3–6.4`, `brain/plans/round7-frontier/overview.md`, and `todos.md`.
 
+**Premise gate.** The review may proceed only if the cited records exist and agree: `ab3a392`, `43738ce`, `996c3f6`, `6cd326b`, `8fb3620`, `103cfa1`, and `cbc5255` are present; `brain/learnings/seedphrase-challenge-round7.md`, `data/round6-paradigm-shift.md §6.3–6.4`, and `brain/plans/round7-frontier/*` agree on the `43.5M` / `24,804,042` / `1,500,000` / `917,196` figures; and the Round 7 pipeline has no actionable phase (L3 closed, L4 descheduled, Phase 5 gated, Phase 6 done). If any record is missing, inconsistent, or a Round 7 phase is actionable, stop and re-baseline before planning; do not plan against a stale ledger.
+
 **Candidate-set construction.** None — review only. Freeze the claim map: L3 closed, L4 descheduled, R7-A..E design-only, R7 3×11! + A3b exhausted, ASR owned by `round8-asr-audio`. Map the four candidate leads to Phases 2–5 and confirm the 917,196-entropy capture-only manifest path (`analyze/round7_permute_verify.py --capture-only`, `6cd326b`) for future zero-repeat dedup.
 
 **Hard budget.** 0 derivations, ≤120 s.
@@ -44,6 +46,8 @@ Contract: detect 14 Polaroid cards via template/color/edge segmentation; map eac
 
 **Candidate-set construction.** Only orderings implied by the recovered card walk(s), applied to the 14-card pool (`overview.md §3`): resolve the 3 non-BIP39 cards (`pineapple` 8, `sombrero` 10, `cocktail shaker` 7) and duplicate tags (`7`, `12`) according to walk endpoints, then emit 12-word sequences with ≤1 unknown slot completed over the 2048-word English list (no duck pin assumed unless the walk starts at the Duck card). Cap emitted phrases at ≤2,000. Disjoint from `R6-A`'s 12 `CORK_ORDERS`/rotations/swaps/completions and from the Hough line-segment pass: this uses card-identity graph walks, a new mechanism.
 
+**Zero-repeat filter (mandatory before any exact check).** Load the 917,196-entropy capture-only manifest and drop every emitted phrase whose 16-byte entropy is already present; drop any candidate that reproduces an R6-A `CORK_ORDERS`/rotation/swap/completion slice verbatim (same 12-word phrase). Log the skipped count. Only unseen `(phrase, passphrase, path)` triples reach `analyze/verify.py`; a "new order" that regenerates a known phrase is not a new derivation and must not be counted as coverage.
+
 **Hard budget.** ≤600 s, 0 bulk derivations, ≤2,000 exact SLIP-0010 checks (≤6,000 derivations on primary path), no media download.
 
 **Exact SLIP-0010 verification.** For each emitted 12-word phrase, run `analyze/verify.py` on `m/44'/501'/0'/0'` (SLIP-0010 Ed25519) and compare the 32-byte pubkey to the target; exact equality only.
@@ -68,6 +72,8 @@ Contract: sample every 1 s frame of both videos (≈68 frames) plus native-1080p
 
 **Candidate-set construction.** Only the exact BIP39 words observed with timestamp + confidence, unioned with the 11 exact corkboard core words (`overview.md §3`). If OCR yields ≥1 **new** BIP39 word not in the R6 vocabulary, build 11-known + new-word ordered candidates over ≤10 physical/graph orders (from Phase 2 if available) and ≤2048 completions for any remaining single unknown slot. If ≥12 distinct words are pinned, emit their orderings only under the Phase 5 gate (never a silent 11!/12! expansion). Cap emitted phrases at ≤20,000. Disjoint from R6's VLM quadrant audit and R7's DTMF/Morse/spectrogram pass: new modality and frame coverage.
 
+**Zero-repeat filter (mandatory before any exact check).** Load the 917,196-entropy capture-only manifest and drop every emitted phrase whose entropy is already present; drop any slice that reproduces an R6-A `CORK_ORDERS`/2048-completion set verbatim, even if a new word appears elsewhere in the same batch. Log the skipped count. Only unseen `(phrase, passphrase, path)` triples enter the ≤200,000-derivation budget; a new word attached to an exhausted order is not new coverage for the exhausted portion.
+
 **Hard budget.** ≤900 s OCR, ≤200,000 exact SLIP-0010 derivations on the bounded completion slice, no media download.
 
 **Exact SLIP-0010 verification.** `analyze/verify.py` on `m/44'/501'/0'/0'` for each emitted candidate phrase; exact 32-byte pubkey equality only.
@@ -82,7 +88,7 @@ Contract: sample every 1 s frame of both videos (≈68 frames) plus native-1080p
 
 **Hypothesis.** The active `round8-asr-audio` order will report a transcript, audio-derived BIP39 word(s), or a spoken passphrase that can pin the exact 12-word set or supply a genuinely new `(phrase, passphrase, path)` triple. Integration is 0-duplication: this phase consumes that order's report and never runs ASR itself.
 
-**Premise gate.** `round8-asr-audio` has reported a reproducible artifact (report path + engine/model + transcript or explicit negative) and the reported text contains ≥1 exact BIP39 English word or a passphrase string not in the R6 19-passphrase list. If the order is still running, failed, or reports a negative with no new word/passphrase, park/deschedule this phase with a recorded integration gap.
+**Premise gate.** `round8-asr-audio` has reported a reproducible artifact (report path + engine/model + transcript or explicit negative) and the reported text contains ≥1 exact BIP39 English word or a passphrase string that is not in the R6 19-passphrase list **and** not in the 25 French A3b passphrases. If the order is still running, failed, or reports a negative with no new word/passphrase, park/deschedule this phase with a recorded integration gap.
 
 **Entry point / command (one).** New script contract, `analyze/round8_integrate_asr.py`:
 ```
@@ -104,12 +110,12 @@ Contract: read the reported transcript/passphrase strings; tokenize and filter t
 
 ## Phase 5 — Conditional 12! without the duck pin on ONE pinned set (lead 3)
 
-**Hypothesis.** If the exact 12-word set is pinned by Phase 2/3/4 evidence, but "start with the duck" does not reliably pin `w1=duck` (it may name a starting card in the graph, a different duck, or a narrative cue), then full 12! over that pinned set is the one remaining exhaustive ordering search. This is not a re-run of the three exhausted 11! sweeps with `w1=duck`.
+**Hypothesis.** If the exact 12-word set is pinned by Phase 2/3/4 evidence, but "start with the duck" does not reliably pin `w1=duck` (it may name a starting card in the graph, a different duck, or a narrative cue), then full 12! over that pinned set is the one remaining exhaustive ordering search. This is **not** a standalone re-run of the three exhausted 11! sweeps with `w1=duck`, but `--pin none` is a superset, not a disjoint search: for any set that is one of the three exhausted sets it re-derives that set's exhausted 11! slice (`w1=duck`, 1/12 of the run, 39,916,800 raw / 2,494,800 valid / 7,484,400 Tier-A derivations) and may re-cover the Tier B top-20k. The phase must report that overlap explicitly; it must not be presented as zero-overlap.
 
 **Premise gates (all must pass; 0 derivations to check).**
 - G1: **exact 12-word set pinned** — all 12 words individually confirmed by graph/OCR/ASR evidence (no synonym guess, no 2048 completion, no 14-choose-12 assumption).
-- G2: **duck pin ambiguous or contradicted** — evidence does not establish `w1=duck`; or the set's 11! with `w1=duck` was already exhausted with 0 matches (in which case 12! with `--pin none` is a different search).
-- G3: the pinned set is **not** one of the three 11!-exhausted sets with `w1=duck` *unless* `--pin none` is used (12! is disjoint from 11! by ordering set).
+- G2: **duck pin ambiguous or contradicted** — evidence does not establish `w1=duck`; or the set's 11! with `w1=duck` was already exhausted with 0 matches (in which case 12! with `--pin none` adds the 11 non-duck starting positions but re-derives the exhausted duck slice as 1/12 — a superset, not a new ordering set).
+- G3: the pinned set is **not** one of the three 11!-exhausted sets with `w1=duck`, unless the operator explicitly records acceptance of the known 1/12 re-derivation. `--pin none` is a superset of `w1=duck`, so it is not disjoint from 11! by ordering set; if the set is exhausted and no explicit acceptance is recorded, skip Phase 5 and record the structural gap (the engine exposes only `--pin duck|none`, with no non-duck pin mode).
 - G4: capture-only 917,196-entropy zero-repeat manifest available (`analyze/round7_permute_verify.py --capture-only`), and no competing ASR/analysis job consuming cores.
 
 **Entry point / command (one).** Existing engine (`996c3f6`, available on `main`/`1-1-execute` branch; not in the `507cad1` worktree):
@@ -118,9 +124,9 @@ python3 analyze/round7_permute_verify.py --set <pinned_set> --pin none --max-sec
 ```
 Contract: load the single pinned 12-word set; generate all 12! permutations; dedup against the 917,196-entropy manifest; Tier A (3 primary paths, `passphrase=""`) on every checksum-valid permutation; Tier B (39 remaining modes) on the top 20,000; log coverage/elapsed; stop on first exact match. Exit 0 = completed/negative, 2 = unpinned premise failure, 4 = exact match.
 
-**Candidate-set construction.** One pinned 12-word set only. `12! = 479,001,600` raw / `29,937,600` checksum-valid / `89,812,800` Tier-A derivations (3 paths), plus `20,000 × 39 = 780,000` Tier-B derivations. At the measured `5,450` valid/s (R7 permute) ≈ `5,492 s` (≈92 min); at `6,807` valid/s (R6 Tier A) ≈ `4,397 s` (≈73 min). `passphrase=""` only; no passphrase expansion in this phase.
+**Candidate-set construction.** One pinned 12-word set only. `12! = 479,001,600` raw / `29,937,600` checksum-valid / `89,812,800` Tier-A derivations (3 paths), plus `20,000 × 39 = 780,000` Tier-B derivations. At the measured `5,450` valid/s (R7 permute) ≈ `5,492 s` (≈92 min); at `6,807` valid/s (R6 Tier A) ≈ `4,397 s` (≈73 min). `passphrase=""` only; no passphrase expansion in this phase. If the pinned set is one of the three exhausted sets, log the already-covered slice (11! with `w1=duck`: `39,916,800` raw / `2,494,800` valid / `7,484,400` Tier-A derivations, plus that set's prior `780,000` Tier-B derivations on its top 20k if run) and report the result as 11/12 new orderings plus a disclosed 1/12 re-derivation — not as a clean 12! search.
 
-**Hard budget.** ≤7,200 s and ≤90,000,000 derivations on 10 cores, **one set only**. Never auto-expand to a second set, a passphrase, or a newly proposed set without a new review/approval.
+**Hard budget.** ≤7,200 s and ≤90,592,800 derivations on 10 cores (89,812,800 Tier A + 780,000 Tier B), **one set only**. Never auto-expand to a second set, a passphrase, or a newly proposed set without a new review/approval.
 
 **Exact SLIP-0010 verification.** The engine derives SLIP-0010 Ed25519 `m/44'/501'/0'/0'` (plus `m/44'/501'/0'` and `raw:seed[:32]` on Tier A) and compares the 32-byte pubkey to the target; exact equality only. `analyze/verify.py` re-verifies any reported match before `todos.md` `#1` is updated.
 
@@ -138,7 +144,11 @@ Contract: load the single pinned 12-word set; generate all 12! permutations; ded
 ```
 git add brain/plans/round8-disjoint-frontier brain/plans/index.md && git commit -m "docs(round8): record disjoint frontier results and handoff"
 ```
-Before committing: `git status --short` and `git diff --check`; confirm only plan/index files are staged. Then emit `noodle event emit --session 1-0-task-20270101-084738-223b57 stage_yield --payload '{"message":"Round 8 disjoint frontier plan delivered; ASR integration pending active order"}'`.
+Before committing: `git status --short` and `git diff --check`; confirm only plan/index files are staged.
+
+**Premise gate.** The commit may proceed only if `git status --short` shows only `brain/plans/round8-disjoint-frontier/*` and `brain/plans/index.md`, `git diff --check` is clean, no secret/generated path is staged, and the active `round8-asr-audio` order has not been silently duplicated. Otherwise stop and resolve before retrying; never commit generated sweep outputs or credentials.
+
+Then emit `noodle event emit --session 1-1-task-20270101-085030-e4f7ee stage_yield --payload '{"message":"Round 8 disjoint frontier plan reviewed; 12! overlap and budget arithmetic corrected; ASR integration pending active order"}'`. Review-stage commit message: `docs(round8): review disjoint frontier plan and correct 12! overlap/arithmetic` (the plan author's original handoff commit used `docs(round8): record disjoint frontier results and handoff`).
 
 **Candidate-set construction.** None.
 

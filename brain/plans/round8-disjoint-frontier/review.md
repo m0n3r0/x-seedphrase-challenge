@@ -1,7 +1,7 @@
 # Round 8 Review Memo — Premise-Gated Disjoint Frontier
 
-**Status:** planning-only review. 0 derivations, 0 brute force, 0 media re-fetch, 0 ASR, 0 OCR, no `sweep.sh` for this memo.
-**Session:** `1-0-task-20270101-084738-223b57` · target `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` · `todos.md` `#1` remains `[ ]`.
+**Status:** planning-only review, pass `1-1-task`. 0 derivations, 0 brute force, 0 media re-fetch, 0 ASR, 0 OCR, no `sweep.sh` for this memo. Review findings F1–F4 are in §4b; the plan's false "12! is disjoint from 11!" claim is corrected and the 12!/exhausted-11! overlap is recorded as a structural gap rather than re-planned.
+**Session:** plan authored under `1-0-task-20270101-084738-223b57`; reviewed in `1-1-task-20270101-085030-e4f7ee` (branch `1-1-task`, worktree `.worktrees/1-1-task`) · target `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` · `todos.md` `#1` remains `[ ]`.
 **Reviewed:** `brain/plans/round7-frontier/{overview,phases,review}.md`, `brain/learnings/seedphrase-challenge-round7.md`, `data/round6-paradigm-shift.md §6.3–6.4`, `data/round7-paradigm-shift.md`, `todos.md`, commit `cbc5255` (base of active `round8-asr-audio`).
 
 ---
@@ -46,14 +46,14 @@ Cumulative ≈`69.8M` distinct Solana derivations, 0 exact matches. The Round 7 
 | Prior / active work | Round 8 phase | Relation |
 |---|---|---|
 | R1–R6 families, 42 modes, 19 passphrases | Phases 2–5 | New card-identity graph walks, every-frame OCR pinning, ASR-derived evidence, and 12! `--pin none`; shared 42-mode/3-path infrastructure only, never the same `(phrase, passphrase, path)` triple |
-| 3 pinned sets × 11! `w1=duck` (`fruit`, `mix`, `hat`) | Phase 5 | 12! includes all 12! orderings; gated on an exact pin from new evidence and `--pin none`; a different search per `§6.4`, not a re-run |
+| 3 pinned sets × 11! `w1=duck` (`fruit`, `mix`, `hat`) | Phase 5 | 12! `--pin none` includes all 12! orderings, so it is a superset of the exhausted 11! slices: on one of these three sets it re-derives the `w1=duck` 1/12 (39,916,800 raw / 2,494,800 valid / 7,484,400 Tier-A) and may re-cover that set's Tier B top 20k. It is gated on an exact pin from new evidence and explicit acceptance on an exhausted set; the phase reports the overlap, not a zero-overlap claim |
 | 1-frame / multi-frame Hough line segments | Phase 2 | Card-level segmentation + multi-frame card-endpoint linking, not line-segment snapping |
 | VLM quadrant frame audit | Phase 3 | Every-frame multi-engine OCR over 68 frames + variants, not VLM visual review |
 | DTMF/Morse/spectrogram pass | Phase 4 | Consumes `round8-asr-audio` transcript report only; 0 audio processing |
 | French A3b (25 passphrases × 20k phrases) | Phase 4 | Only non-R6, non-A3b passphrase strings reported by ASR on ≤2k highest-evidence phrases |
 | No-auth X reply probe | none | Descheduled; not re-run |
 
-**Zero-repeat guard:** any bulk phase loads the capture-only `917,196`-entropy manifest (`458,412` prior incl. 1,042 Stage-0 + `458,784` R6-A..G new) via `analyze/round7_permute_verify.py --capture-only` before deriving, and logs `raw / checksum-valid / unique / derivations / seconds / result`.
+**Zero-repeat guard:** any emitting phase (2–5) loads the capture-only `917,196`-entropy manifest (`458,412` prior incl. 1,042 Stage-0 + `458,784` R6-A..G new) via `analyze/round7_permute_verify.py --capture-only` before deriving; Phases 2–3 additionally drop any R6-A `CORK_ORDERS`/rotation/swap/completion slice reproduced verbatim. Every phase logs `raw / checksum-valid / unique / derivations / seconds / result`.
 
 ---
 
@@ -62,7 +62,33 @@ Cumulative ≈`69.8M` distinct Solana derivations, 0 exact matches. The Round 7 
 `data/round7-paradigm-shift.md §3 R7-D` understated 3 × 11! as "~30M raw, ~10M valid, ~30–40 min"; actual is `119,750,400` raw / `7,488,014` valid / `7,487,000` unique / `24,804,042` derivations (`6cd326b`). Throughput measured on that run ≈`5,450` valid phrases/s on 10 cores (vs R6 Tier A `6,807` valid/s). Therefore:
 
 - `12! = 479,001,600` raw / `29,937,600` valid / `89,812,800` Tier-A derivations (3 paths) + `780,000` Tier-B derivations.
-- Wall clock ≈`5,492 s` (≈92 min) at `5,450` valid/s, ≈`4,397 s` (≈73 min) at `6,807` valid/s. The `7,200 s` cap covers one full set under either rate; `3,600 s` covers ≈15.5–16.4%. One set only per invocation.
+- Wall clock ≈`5,492 s` (≈92 min) at `5,450` valid/s, ≈`4,397 s` (≈73 min) at `6,807` valid/s. The `7,200 s` cap covers one full set under either rate; `3,600 s` covers ≈`19.6M–24.5M` valid phrases (≈65.5–81.9% of 29,937,600), not ≈15.5–16.4%. One set only per invocation.
+
+## 4b. Review findings — `1-1-task` (this pass)
+
+Review scope: static read of `overview.md`, `phases.md`, this memo, `brain/plans/index.md`, `data/round6-paradigm-shift.md §6.3–6.4`, `brain/learnings/seedphrase-challenge-round7.md`, and `brain/plans/round7-frontier/*`. No derivations, sweeps, media re-fetch, ASR, OCR, or `sweep.sh`.
+
+**(a) Do-not-repeat overlap — no actionable overlap; two enforcement gaps found and fixed.**
+The plan does not re-run R1–R6 families, the 42-mode Tier-B1/B2 slices, the 19 R6 passphrases on Tier-B3, the two Stage-0 probes, the three pinned-set 11! with `w1=duck`, A3b's 25-passphrase slice, the DTMF/Morse/spectrogram pass, either Hough pass, or the no-auth X probe. Gaps fixed in place:
+- Phases 2 and 3 asserted disjointness from R6-A but did not say how. Both now carry a mandatory zero-repeat filter: drop any phrase in the 917,196-entropy capture-only manifest and drop any slice reproducing an R6-A `CORK_ORDERS`/rotation/swap/completion set verbatim, before any exact check, logging skipped counts.
+- Phase 4's premise gate now excludes the 25 French A3b passphrases, not only the 19 R6 ones, so a passphrase already covered by A3b cannot slip into the ≤2,000-phrase slice.
+
+**Known structural overlap (recorded, not re-planned).** Phase 5's `--pin none` is a superset of the exhausted `w1=duck` 11!, not disjoint from it. On one of the three exhausted sets it re-derives that set's 11! slice (1/12: 39,916,800 raw / 2,494,800 valid / 7,484,400 Tier-A) and may re-cover that set's Tier B top 20k. `data/round6-paradigm-shift.md §6.4` itself treats `--pin none` (12!) as a different search rather than a repeat, so the phase is allowed; what was wrong was calling it *disjoint*. The plan now reports the overlap, requires explicit acceptance on an exhausted set, and does not claim zero-overlap. `analyze/round7_permute_verify.py` exposes only `--pin duck|none`, so a strictly disjoint non-duck search would need a new engine mode (out of scope for this review).
+
+**(b) Active `round8-asr-audio` — no duplication.** The plan runs no ASR and no media re-fetch. Phase 3 uses cached `analyze/out/r7` media only; Phase 4 consumes the order's report and never transcodes or re-transcribes. The active order's worktree `@ cbc5255` has no execution commits yet, so there is no report to duplicate; Phase 4 stays parked until a report exists.
+
+**(c) Phase contract — all six phases now have one command, hard budget, premise gate, exact SLIP-0010 `m/44'/501'/0'/0'` verification, and a deschedule/stop rule.** Phases 1 and 6 initially lacked an explicit premise gate; both were added. Phase 1 is review-only (no candidate phrase; any external match is still re-verified) and Phase 6 is record/commit (no new candidates), so their "no candidate phrase" verification entries are correct.
+
+**(d) Gated 12! — one set only, never on an unpinned set.** G1 requires all 12 words individually confirmed with no synonym guess, 2048 completion, or 14-choose-12 assumption; the deschedule rule says to skip if G1–G4 fail and "do not run 12! on an unpinned set". The only correction is the overlap disclosure in (a), not a change to the one-set/unpinned gate.
+
+**(e) Git.** At the start of this review, `git status --short` was clean at `c7cdccd` and the diff was empty. This commit touches only `brain/plans/round8-disjoint-frontier/{overview,phases,review}.md`; no `data/`, `analyze/`, secrets, or generated outputs. `git diff --check` is clean (verified at commit time).
+
+### Findings recorded (structural — no re-planning)
+
+- **F1 — 12! vs exhausted 11! overlap.** `--pin none` re-derives the exhausted `w1=duck` slice as 1/12 on any of the three sets. Future order: run 12! only on a pinned set that is not one of the three exhausted sets, or add a non-duck pin mode to `analyze/round7_permute_verify.py`; until then require explicit acceptance on an exhausted set and record the overlap fraction.
+- **F2 — 3,600 s coverage arithmetic.** The plan claimed ≈4.65M–4.90M valid phrases (15.5–16.4%); at the stated rates it is ≈19.6M–24.5M (65.5–81.9%). Corrected in `overview.md §4` and this memo §4.
+- **F3 — Phase 5 budget below the phase total.** Hard budget said ≤90,000,000; the phase total is 90,592,800 (89,812,800 + 780,000). Corrected to ≤90,592,800 in `phases.md` and `overview.md §6`.
+- **F4 — unpinned fallback threshold.** `overview.md §5` step 2 said "≥11 pinned words", but 11!/12! operate on 12 words. Corrected to 12 pinned words (11 + one resolved synonym/duplicate-tag 12th), with exhausted sets requiring explicit acceptance instead of a silent 12!.
 
 ---
 
@@ -85,16 +111,17 @@ Cumulative ≈`69.8M` distinct Solana derivations, 0 exact matches. The Round 7 
 2. Phase 2 card-level red-string graph (0 bulk derivations) and Phase 3 every-frame OCR (≤200k derivations) — evidence/pinning first; run sequentially if cores are shared with `round8-asr-audio`.
 3. Phase 4 ASR integration — activate when `round8-asr-audio` reports; otherwise park.
 4. Unpinned-set fallback (`overview.md §5`) if Phases 2–4 fail to pin 12 words; do not start Phase 5.
-5. Phase 5 conditional 12! — only if G1–G4 pass; one set, ≤7,200 s, ≤90M derivations.
-6. Phase 6 record/commit — only plan/index files; emit `stage_yield` for session `1-0-task-20270101-084738-223b57`.
+5. Phase 5 conditional 12! — only if G1–G4 pass; one set, ≤7,200 s, ≤90,592,800 derivations; on an exhausted set only with explicit acceptance of the disclosed 1/12 re-derivation.
+6. Phase 6 record/commit — only plan/index files; emit `stage_yield` for session `1-1-task-20270101-085030-e4f7ee` (the plan author's original handoff used `1-0-task-20270101-084738-223b57`).
 
 ---
 
 ## 7. Acceptance
 
 - [x] Four candidate leads evaluated with premise gates; closed/overlapping leads discarded.
-- [x] Six phases max, each with hypothesis, one command, candidate-set construction, hard budget, exact SLIP-0010 verification, deschedule/stop rule.
-- [x] Do-not-repeat bounds, 14-card pool, 7-badge set, 11!/12! arithmetic, unpinned-set fallback recorded in `overview.md`.
+- [x] Six phases max, each with hypothesis, one command, premise gate, candidate-set construction, hard budget, exact SLIP-0010 verification, and deschedule/stop rule (premise gates added to Phases 1 and 6 in this review).
+- [x] Do-not-repeat bounds, 14-card pool, 7-badge set, 11!/12! arithmetic, unpinned-set fallback, and the zero-repeat filter recorded in `overview.md`/`phases.md`.
+- [x] Review findings F1–F4 recorded in §4b; the 12!/exhausted-11! overlap is disclosed as a structural gap, not re-planned or silently expanded.
 - [x] Handoff card with exact paths, commits, verifier CLI, forbidden actions in `overview.md §7`.
-- [x] Only `brain/plans/round8-disjoint-frontier/*` and `brain/plans/index.md` committed; no `data/`, `analyze/`, or secrets.
-- [x] Conventional commit message and `stage_yield` emitted for session `1-0-task-20270101-084738-223b57`.
+- [x] Only `brain/plans/round8-disjoint-frontier/*` and `brain/plans/index.md` committed; no `data/`, `analyze/`, or secrets; `git diff --check` clean.
+- [x] Review-stage commit `docs(round8): review disjoint frontier plan and correct 12! overlap/arithmetic` and `stage_yield` emitted for session `1-1-task-20270101-085030-e4f7ee`.

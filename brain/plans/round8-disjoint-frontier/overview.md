@@ -88,14 +88,14 @@ Exactly 7 white circular badges, digits `1,3,4,5,6,9,12`. Digits `2,7,8,10,11` a
 - 3 primary paths (`m/44'/501'/0'/0'`, `m/44'/501'/0'`, `raw:seed[:32]`) → `7,484,400` derivations per set; Tier B 39 modes on top 20k/set adds `780,000` derivations.
 - 3 exhausted sets → `119,750,400` raw / `7,488,014` valid / `7,487,000` unique / `24,804,042` derivations → **0 matches**.
 - Measured throughput: R6 Tier A `1,376,352` derivs / `67.4 s` ≈ `20,420` derivs/s ≈ `6,807` valid phrases/s on 10 cores; R7 pinned-set 11! ≈ `5,450` valid phrases/s (slower with manifest dedup).
-- **`12! = 479,001,600` raw; `/16 = 29,937,600` checksum-valid; ×3 = `89,812,800` derivations per set.** At `6,807` valid/s ≈ `4,397 s` (≈73 min); at the measured R7 `5,450` valid/s ≈ `5,492 s` (≈92 min). A `7,200 s` cap covers one full set; `3,600 s` covers ≈`4.65M–4.90M` valid phrases (≈15.5–16.4%). One set only per invocation; never auto-expand to a second set.
+- **`12! = 479,001,600` raw; `/16 = 29,937,600` checksum-valid; ×3 = `89,812,800` derivations per set.** At `6,807` valid/s ≈ `4,397 s` (≈73 min); at the measured R7 `5,450` valid/s ≈ `5,492 s` (≈92 min). A `7,200 s` cap covers one full set; `3,600 s` covers ≈`19.6M–24.5M` valid phrases (≈65.5–81.9% of 29,937,600). One set only per invocation; never auto-expand to a second set.
 
 ## 5. Unpinned-set fallback
 
 If the exact 12-word set cannot be pinned by Phase 2/3/4 evidence, **do not run 11! or 12!**:
 
 1. Run the bounded pinning sweep: `C(14,12) = 91` drop-2 subsets × up to 3 synonym/duplicate-tag resolutions × 2048 completions on the highest-evidence set(s), Tier A only (3 primary paths, no 42-mode expansion). Cap at ≤2M phrases and ≤300 s.
-2. If a set reaches ≥11 pinned words **and is not one of the three 11!-exhausted sets**, run its 11! under R7-D/Tier-A rules; otherwise its 12! under Phase 5 rules with `--pin none`.
+2. If a set has 12 pinned words (11 plus one resolved synonym/duplicate-tag 12th) and is not one of the three 11!-exhausted sets: run 11! with `w1=duck` if the duck pin is confirmed, or 12! with `--pin none` if the duck pin is ambiguous. For a set that is one of the three exhausted sets, 11! with `w1=duck` is already negative, so 12! with `--pin none` runs only with explicit acceptance of the disclosed 1/12 re-derivation (see Phase 5 G3); do not run 12! silently.
 3. If still unpinned after graph/OCR/ASR re-pinning, record the exact ambiguous cards/slots and stop the permutation track. Never fall back to a wider 14-choose-12 Cartesian product — that duplicates `R6-A`.
 
 ---
@@ -108,7 +108,7 @@ If the exact 12-word set cannot be pinned by Phase 2/3/4 evidence, **do not run 
 | 2 | Card-level red-string graph segmentation + multi-frame linking (R7-D D1) | 1 | `python3 analyze/round8_redstring_graph.py --frames analyze/out/r7/frames --min-cards 12 --max-seconds 600` | ≤600 s, ≤O(1k) exact checks, 0 bulk derivations | Deschedule if <12/14 cards segment or no consistent multi-frame edge; stop all on match |
 | 3 | Every-frame OCR on both official videos to pin the exact 12-word set (R7-C C2 / R7-D D2) | 2 | `python3 analyze/round8_everyframe_ocr.py --media analyze/out/r7 --fps 1 --max-seconds 900` | ≤900 s, ≤200k derivations | Deschedule if no new BIP39 word / no 12-word pin; stop all on match |
 | 4 | Integrate active `round8-asr-audio` findings (no ASR here) | 4 | `python3 analyze/round8_integrate_asr.py --report analyze/out/r8/asr_report.json --verify-exact` | ≤300 s, ≤500k derivations (0 if ASR negative) | Deschedule/park if ASR order has not reported or reports no new word/passphrase; stop all on match |
-| 5 | Conditional 12! without duck pin on ONE pinned set | 3 | `python3 analyze/round7_permute_verify.py --set <pinned_set> --pin none --max-seconds 7200 --workers 10` | ≤7,200 s, ≤90M derivations | Skip unless exact 12-word pin AND ambiguous duck pin; stop all on match; no second set |
+| 5 | Conditional 12! without duck pin on ONE pinned set | 3 | `python3 analyze/round7_permute_verify.py --set <pinned_set> --pin none --max-seconds 7200 --workers 10` | ≤7,200 s, ≤90,592,800 derivations (89,812,800 Tier A + 780,000 Tier B) | Skip unless exact 12-word pin AND ambiguous duck pin; on an exhausted set only with explicit acceptance of the disclosed 1/12 re-derivation; stop all on match; no second set |
 | 6 | Record, commit, deschedule logic | record/commit | `git add brain/plans/round8-disjoint-frontier brain/plans/index.md && git commit -m "docs(round8): record disjoint frontier results and handoff"` | 0 derivations, ≤300 s | Stop all if a match is reported; never commit seeds/keys/keypairs |
 
 Phases 1–4 are evidence/pinning phases with strict derivation caps; Phase 5 is the single brute-force phase and is premise-gated on both an exact 12-word pin and a failed/ambiguous `w1=duck` assumption. Phase 6 is the record/commit handoff.
@@ -121,6 +121,7 @@ Phases 1–4 are evidence/pinning phases with strict derivation caps; Phase 5 is
 
 - Repo root: `/Users/user/m0n3r0/x-seedphrase-challenge`
 - Planning worktree: `.worktrees/1-0-task` (branch `1-0-task`, base `507cad1`; `origin/1-0-task` is `9c2043d`, a divergent duplicate of `507cad1`)
+- Review stage (this session): branch `1-1-task`, worktree `.worktrees/1-1-task`, session `1-1-task-20270101-085030-e4f7ee`; the plan was authored under `1-0-task` and committed at `c7cdccd` on `main`/`1-1-task`
 - Round 7 baseline commits: `ab3a392` (R6 Stage 1), `43738ce` (R7 design, design-only), `507cad1` (Round 7 frontier plan), `996c3f6` (11!/audio/French engines), `6cd326b` (R7 execution counts + §6.4), `8fb3620`, `103cfa1`, `cbc5255` (L4 cap-gap + Phase 6 handoff; base of `round8-asr-audio`)
 - Authoritative records: `brain/learnings/seedphrase-challenge-round7.md`, `data/round6-paradigm-shift.md §6.3–6.4`, `data/round7-paradigm-shift.md`, `brain/plans/round7-frontier/{overview,phases,review}.md`
 - Verifier CLI: `analyze/verify.py` — `verify.py w1 ... w12 [passphrase] [path]`; SLIP-0010 `m/44'/501'/0'/0'` by default, plus `m/44'/501'/0'` and non-hardened variants; exact 32-byte pubkey equality only.
