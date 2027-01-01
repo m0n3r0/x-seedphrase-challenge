@@ -1,6 +1,6 @@
 # Round 7 Frontier Plan — Phase Details
 
-Companion to `brain/plans/round7-frontier/overview.md`. Six phases, one primary command each. Phases 1–2 cost zero derivations. Phases 3–5 are the only brute-force phases and are premise-gated. Phase 6 is record/commit.
+Companion to `brain/plans/round7-frontier/overview.md`. Six phases, one primary command each. Phases 1–3 cost zero derivations (Phase 3 is CLOSED). Only Phase 4 (L4) and Phase 6 (handoff) remain active in this pipeline; Phase 5 is gated/skipped.
 
 **In-flight owner:** `round7-paradigm-shift-1-execute` @ `43738ce` owns R7-A..R7-E. This plan does not re-run them. If the in-flight order reports a match, stop everything. If it is descheduled/fails, Phase 1 escalates this plan into a full Round 7 attack on the unclaimed remainder.
 
@@ -51,27 +51,22 @@ Contract: import the R6-A..G family generators, iterate them with `tier_b_sink` 
 
 ---
 
-## Phase 3 — Unclaimed L3: French / non-English BIP39 (real budget)
+## Phase 3 — CLOSED: L3 French / non-English BIP39 (0-derivation no-op)
 
-**Hypothesis.** `@inno_sol` wrote "use your humain brain!" — `humain` is the French spelling of "human". Either (A3a) the 12-word seed is a French BIP39 mnemonic, or (A3b) the seed is English and a French/non-English passphrase is required. R7-A A3 currently documents French but does not budget it; this phase gives it a real, bounded budget.
+**Status: CLOSED / DO NOT RE-RUN.** Exhausted by `1-1-execute` (commit `6cd326b`; `data/round6-paradigm-shift.md` §6.4; `brain/learnings/seedphrase-challenge-round7.md` §5; raw log `analyze/out/r7_french.log`). This phase is a 0-derivation no-op: its original command `python3 analyze/round7_french_verify.py --max-seconds 2400 --workers 10` MUST NOT be executed.
 
-**Entry point / command (one).** New script contract, `analyze/round7_french_verify.py`:
+**Verified negative.**
+- **A3a (French mnemonic) — descheduled on premise failure:** French BIP39 list has 2,048 words, but only `globe` of the 11 exact corkboard anchors is present (`fruit`, `festival` from the synonym pool); `mix`, `hat`, `canard` and the shaker synonyms are absent. Independent check of all installed BIP39 language lists (`mnemonic` package): French 1/11 anchors, Spanish/Italian/Portuguese/Japanese/Korean/Chinese (simplified & traditional)/Czech/Russian/Turkish 0/11. No disjoint non-English mnemonic slice exists without inventing non-list words.
+- **A3b (English seed + French passphrase) — full negative:** `20,000` English phrases × `25` French passphrases × `3` primary paths = `1,500,000` derivations, `40/40` batches, `447.0 s`, **0 exact matches** (`analyze/out/r7_french.log` line 6–7). Logged as a do-not-repeat bound in §6.4.
+
+**Entry point / command (one).** None — verify the recorded negative instead:
 ```
-python3 analyze/round7_french_verify.py --max-seconds 2400 --workers 10
+git show 6cd326b:data/round6-paradigm-shift.md | sed -n '298,303p'
 ```
-Contract: load the `mnemonic` package French wordlist (verified 2048 words; `abaisser, abandon, abdiquer, ...`), build the A3a/A3b candidate sets below, run Tier A (3 primary paths, `passphrase=""`) then Tier 2 (42 modes on top 20k per set; 25 new non-English passphrases on top 20k English phrases), log per-slice raw/valid/unique/derivs/seconds/result, and stop on the first exact pubkey match. Exit 0 on completion/negative, 2 on premise failure, 4 on match.
 
-**Candidate-set construction.**
-- **A3a French mnemonics.** Use the 14-card corkboard pool (§4.2). Enumerate `C(14,12) = 91` drop-2 subsets. Translate each card to the closest French BIP39 word where one exists (`duck → canard`, `menu → menu`, `cactus → cactus`, etc.); where no translation is a French BIP39 word, the card is unpinned for that set. Take the top 3 sets by evidence (author-confirmed words, tag uniqueness, object co-occurrence). For each set with ≥11 pinned words, run 11! with `w1=canard` if `canard` is in the French list, else test both pinned and unpinned. For sets with fewer pinned words, use the 2048-word French list for the unknown slots on the top set only, capped at 2M phrases total. Do not invent translations that are not in the French BIP39 list.
-- **A3b non-English passphrases.** Take the top ~20k stratified English R6 phrases (R6-A/E/B/C/D/G) and test new non-English/non-empty passphrases × 3 primary paths, including `humain`, `use your humain brain`, `utilise ton cerveau humain`, `bonjour humain`, `le mot secret`, `voici le mot de passe`, and any other short French string from the official tweets/video that is not in the R6 19-passphrase list. These are new `(phrase, passphrase, path)` triples.
+**Hard budget.** 0 derivations, ≤60 s. Any future L3 work needs a genuinely disjoint mechanism (e.g., a new passphrase source or a different language-premise artifact), not a re-run of A3a/A3b.
 
-**Hard budget.** A3a pinning ≤2M phrases / ≤300 s; A3a 3 pinned sets × 11! = 119.75M raw / 7.48M valid / 22.45M derivations / ≈1,100 s Tier A, plus Tier 2 42 modes on top 20k/set = 2.52M derivations / ≈41 s; A3b 20k × 25 passphrases × 3 paths = 1.5M derivations / ≈600 s. Total ≤2,400 s and ≤24M derivations on 10 cores. If the 11! portion exceeds 1,800 s, deschedule Tier 2 and keep the Tier A result.
-
-**Verification.** Derive SLIP-0010 `m/44'/501'/0'/0'` (and `m/44'/501'/0'` where specified) and compare the pubkey to `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`. Only exact equality stops the work. Log the phrase/passphrase/path redacted (no secrets committed).
-
-**Deschedule / stop.** If the French wordlist is unavailable or fewer than 11 anchors translate and the 2M-phrase cap is hit, deschedule A3a Tier 2 and record the negative; A3b continues independently. If a match occurs, stop all remaining phases and update `todos.md` `#1` only on exact equality. If the 2,400 s cap is reached, deschedule with partial coverage recorded; do not auto-expand to more sets.
-
-**Record.** Log A3a/A3b slices, pinning evidence, and the exact new passphrase list (redacted if needed) in `review.md`.
+**Record.** Closeout recorded in `review.md` §3 and `brain/learnings/seedphrase-challenge-round7.md` §5; `todos.md` `#1` remains `[ ]` with no exact match anywhere (`found.txt` absent).
 
 ---
 

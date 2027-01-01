@@ -1,7 +1,8 @@
 # Round 7 Frontier Plan — Review/Record/Handoff + Unclaimed Leads
 
-**Status:** planning-only. No derivations, brute force, media re-fetch, or sweeps were run in this stage.
+**Status:** planning-only + Phase 3 closeout (0-derivation no-op). No derivations, brute force, media re-fetch, or sweeps were run in this stage.
 **Target:** `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`
+**Closeout (Phase 3 / L3):** CLOSED — exhausted by `1-1-execute` (commit `6cd326b`, `data/round6-paradigm-shift.md` §6.4, `brain/learnings/seedphrase-challenge-round7.md` §5, `analyze/out/r7_french.log`). A3a premise failure (only `globe` of 11 anchors in the French BIP39 list) and A3b full negative (20,000 English phrases × 25 French passphrases × 3 paths = `1,500,000` derivations, `447.0 s`, 0 matches). No disjoint L3 slice survives: an independent check of all installed BIP39 language lists found 1/11 anchors in French and 0/11 in every other non-English list. Do NOT re-run `analyze/round7_french_verify.py`'s default A3a/A3b path. Only Phase 4 (L4) and Phase 6 (handoff) remain active in this pipeline; Phase 5 stays gated/skipped.
 **Success definition:** exact BIP39 → SLIP-0010 Ed25519 Solana pubkey equality with the target. No partial, visual, or probabilistic match counts.
 **Baseline:** R6 Stage 1 = `4,924,128` derivations across 42 Solana modes and 19 passphrases → 0 exact matches; combined Rounds 1–6 ≈ `43.5M` distinct derivations → 0 matches.
 **In-flight owner:** branch `round7-paradigm-shift-1-execute` @ commit `43738ce`, worktree `.worktrees/round7-paradigm-shift-1-execute`, design doc `data/round7-paradigm-shift.md` (families R7-A..R7-E). That order owns R7-A..E. This plan does **not** re-run them.
@@ -31,7 +32,7 @@ A combined `(phrase, passphrase, path)` triple is the unit of disjointness. Shar
 |---|---|---|---|
 | **L1 — Exact 12-word set + full 11! ordering** | D1 physical/graph orders; D2 set pinning; D3 11! per pinned set | R7-D (D1–D3) | Review/record only; Phase 5 is a conditional 12! fallback, not a re-run of 11! |
 | **L2 — Media forensics on the two official videos** | L2a exact red-string graph walk; L2b audio track / speech / Morse / spectrogram; L2c missing/misidentified non-obvious objects + every-frame OCR | R7-D D1 (L2a); R7-C C1 (L2b); R7-C C2 + R7-D D2 (L2c) | Review/record only; no re-run |
-| **L3 — Non-English BIP39 wordlists** (`humain` is French for "human") | French/other-language mnemonics; French/non-English passphrases | R7-A A3 exists but is explicitly "documented, not budgeted in the main run" | **Phase 3 — unclaimed, real budget** |
+| **L3 — Non-English BIP39 wordlists** (`humain` is French for "human") | French/other-language mnemonics; French/non-English passphrases | R7-A A3 exists but is explicitly "documented, not budgeted in the main run" | **CLOSED — Phase 3 exhausted by `1-1-execute` / `6cd326b` (A3a premise failure, A3b 1,500,000 derivs, 0 matches); 0-derivation no-op** |
 | **L4 — Multi-word/contextual X reply-thread clues** | Reply threads, quote context, authenticated access | Not covered by R7-A..E | **Phase 4 — unclaimed, with recorded negative if no auth** |
 
 Counting L2 as one media-forensics headline gives four leads (L1–L4); splitting L2 into red-string/audio/missing-objects gives six sub-leads, all mapped above.
@@ -44,12 +45,12 @@ Counting L2 as one media-forensics headline gives four leads (L1–L4); splittin
 |---|---|---|---|---|---|
 | 1 | Review/record in-flight R7 design and freeze claim mapping | all (review) | `git -C /Users/user/m0n3r0/x-seedphrase-challenge show 43738ce:data/round7-paradigm-shift.md` | 0 derivations, ≤120 s | Stop all on an exact match; escalate to full attack if the in-flight order is descheduled/failed |
 | 2 | Combined-manifest capture-only preflight (0 PBKDF2/Ed25519) | all (preflight) | `python3 analyze/round7_preflight.py --capture-only --self-test --out analyze/out/r7/manifest.txt --max-seconds 120` | ≤120 s, 0 derivations | Stop and hand off if the manifest is incomplete or the self-test is not 42/42 |
-| 3 | **Unclaimed L3:** French/non-English BIP39 mnemonics + French/non-English passphrases | L3 | `python3 analyze/round7_french_verify.py --max-seconds 2400 --workers 10` | ≤2400 s, ≤24M derivations | Deschedule the phase on a premise failure (no usable wordlist/translations); stop all on a match |
-| 4 | **Unclaimed L4:** X reply-thread / multi-word contextual clues | L4 | `python3 analyze/round7_replies_verify.py --max-seconds 900 --workers 10` | ≤900 s, ≤2M derivations; 0 if no auth/new words | Deschedule if no authenticated access and no new BIP39 word; stop all on a match |
-| 5 | **Conditional L1 fallback:** 12! without the duck pin (only if the exact 12-word set is pinned) | L1 fallback | `python3 analyze/round7_permute_verify.py --set top1 --pin none --max-seconds 7200 --workers 10` | ≤7200 s, ≤90M derivations for one set | Skip entirely if the exact set is unpinned; stop all on a match; do not auto-expand to more sets |
-| 6 | Handoff, record, commit, deschedule logic | record/commit | `git add brain/plans/round7-frontier brain/plans/index.md && git commit -m "docs(round7): plan unclaimed frontier and handoff to in-flight execute"` | 0 derivations, ≤300 s | Stop all if a match is reported; never commit seeds/keys/keypairs |
+| 3 | **CLOSED (0-derivation no-op) L3:** French/non-English BIP39 — exhausted by `1-1-execute` / `6cd326b` | L3 | none — verify recorded negative (`analyze/out/r7_french.log`, §6.4, `brain/learnings/seedphrase-challenge-round7.md` §5) | 0 derivations, ≤60 s | Do NOT re-run A3a/A3b; descheduled on premise failure (A3a) + full negative (A3b) |
+| 4 | **ACTIVE — Unclaimed L4:** X reply-thread / multi-word contextual clues | L4 | `python3 analyze/round7_replies_verify.py --max-seconds 900 --workers 10` | ≤900 s, ≤2M derivations; 0 if no auth/new words | Deschedule if no authenticated access and no new BIP39 word; stop all on a match |
+| 5 | **GATED / SKIPPED — Conditional L1 fallback:** 12! without the duck pin (only if the exact 12-word set is pinned) | L1 fallback | `python3 analyze/round7_permute_verify.py --set top1 --pin none --max-seconds 7200 --workers 10` | ≤7200 s, ≤90M derivations for one set | Skip entirely if the exact set is unpinned; stop all on a match; do not auto-expand to more sets |
+| 6 | **ACTIVE — Handoff**, record, commit, deschedule logic | record/commit | `git add brain/plans/round7-frontier brain/plans/index.md && git commit -m "docs(round7): plan unclaimed frontier and handoff to in-flight execute"` | 0 derivations, ≤300 s | Stop all if a match is reported; never commit seeds/keys/keypairs |
 
-Phases 1–2 are review/preflight and cost zero derivations. Phases 3–5 are the only brute-force phases, and each is gated by its own premise check. Phase 6 is the record/commit handoff.
+Phases 1–3 are review/preflight/closeout and cost zero derivations. Phase 4 is the only active brute-force phase (0 derivations if no auth/new words); Phase 5 is gated/skipped. Phase 6 is the record/commit handoff. Only Phase 4 and Phase 6 remain in this pipeline.
 
 ---
 
@@ -149,6 +150,8 @@ Do **not** run 11! or 12! on an unpinned set. Instead:
 
 - [ ] Six phases documented with hypothesis, one command/entry point, candidate-set construction, hard budget, Ed25519 verification, and deschedule/stop rule.
 - [ ] 14-card pool and 7-badge set recorded exactly; 11!/12! arithmetic recorded; unpinned-set fallback recorded.
-- [ ] Claim mapping shows R7-A..E owned by the in-flight order and L3/L4 explicitly unclaimed.
+- [x] Claim mapping shows R7-A..E owned by the in-flight order, L3 CLOSED (exhausted by `6cd326b`), and L4 with a recorded capability gap.
 - [ ] `git status` shows only `brain/plans/round7-frontier/*` and `brain/plans/index.md` changes; no `data/` or `analyze/` modifications; no secrets.
 - [ ] Commit message conventional; `stage_yield` emitted for session `1-0-task-20270101-071648-ed1816`.
+
+**Phase 3 closeout state:** 0 derivations, no `found.txt` match, no disjoint L3 slice identified; only Phase 4 and Phase 6 remain active in this pipeline.

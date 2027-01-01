@@ -153,3 +153,14 @@ are different searches with their own budgets.
   Language-premise tests must check list membership before budgeting translations.
 - Single-frame Hough line linking is not enough for a string graph; card
   segmentation and multi-frame linking are required to make it Eulerian.
+- Cross-language BIP39 premise check (0 derivations): across all installed
+  `mnemonic` language lists, French has 1/11 exact corkboard anchors (`globe`)
+  and every other non-English list (Spanish, Italian, Portuguese, Japanese,
+  Korean, Chinese simplified/traditional, Czech, Russian, Turkish) has 0/11.
+  The French A3a premise failure is therefore a language-list-wide failure, not
+  a French-specific translation gap; no disjoint non-English mnemonic slice
+  exists from the puzzle pool. L3 is closed (`analyze/out/r7_french.log`).
+- L4 capability check (0 derivations): `api.fxtwitter.com/.../replies` returns
+  HTTP 200 with `tweet.replies=136` but only the parent tweet payload; no
+  read-only X bearer token in env. L4 stays a recorded capability gap, not a
+  derivations phase.

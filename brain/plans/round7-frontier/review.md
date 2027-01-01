@@ -64,11 +64,24 @@ R7-B treats the raw 63-token family sequence as a route/Vigenere/Quagmire cipher
 | L2a red-string graph | R7-D D1 | Review only |
 | L2b audio/spectrogram | R7-C C1 | Review only |
 | L2c missing objects/every-frame OCR | R7-C C2 + R7-D D2 | Review only |
-| L3 non-English wordlists | R7-A A3 (unbudgeted) | **Phase 3** |
-| L4 X reply threads/contextual clues | none | **Phase 4** |
-| 12! without duck pin | R7-D next-step note (uncosted) | **Phase 5 (conditional)** |
+| L3 non-English wordlists | R7-A A3 (unbudgeted) | **CLOSED — Phase 3 exhausted by `1-1-execute` / `6cd326b`** |
+| L4 X reply threads/contextual clues | none | **Phase 4 (active)** |
+| 12! without duck pin | R7-D next-step note (uncosted) | **Phase 5 (conditional, gated/skipped)** |
 
-The genuinely unclaimed frontier is therefore L3, L4, and the uncosted 12! fallback. Everything else is a review/record/handoff of the in-flight R7-A..E work.
+Everything else is a review/record/handoff of the in-flight R7-A..E work.
+
+### 3.1 Phase 3 / L3 closeout — 0-derivation no-op (verified)
+Commit `6cd326b` (`data/round6-paradigm-shift.md` §6.4, `brain/learnings/seedphrase-challenge-round7.md` §5) plus the raw log `analyze/out/r7_french.log` confirm the L3 slice is exhausted, so this stage performs **0 derivations** and does not re-run A3a or A3b:
+- **A3a:** French BIP39 list = 2,048 words; only `globe` of the 11 exact anchors is present (`fruit`, `festival` from synonyms). `mix`, `hat`, `canard`, shaker synonyms absent → premise failure. Independent check of all installed BIP39 language lists: French 1/11, every other non-English list 0/11 → no genuinely disjoint non-English mnemonic slice.
+- **A3b:** `20,000` English phrases × `25` French passphrases × `3` primary paths = `1,500,000` derivations, `40/40` batches, `447.0 s`, **0 exact matches** (`analyze/out/r7_french.log`).
+- **Exact-match check:** no `found.txt` or `found_french.txt` anywhere in the repo; `analyze/out/r7_permute.log` ends with `TOTAL raw=119,750,400 ... wall=3222.1s` and all three pinned sets negative. `todos.md` `#1` stays `[ ]`.
+- **Do-not-repeat bounds confirmed:** `data/round6-paradigm-shift.md` §6.4 forbids repeating the pinned-set 11! with `w1=duck` on the three synonym-resolved sets, the French A3b slice, the audio DTMF/Morse/spectrogram pass, and the single-frame/multi-frame Hough red-string pass.
+
+### 3.2 Phase 4 / L4 capability check — recorded negative (0 derivations)
+Live read-only probe of `https://api.fxtwitter.com/inno_sol/status/2138698716211257439/replies`: HTTP `200 OK`, `code=200`, `tweet.replies=136`, but response contains only the parent tweet (`tweet` key, no `replies` thread payload) — matching R6 §1.4. No read-only X bearer token is present in the environment. Therefore L4 is **descheduled with a recorded capability gap**: 0 derivations, 0 new BIP39 words, no credentials created or committed. `analyze/round7_replies_verify.py` remains a future script contract only if authenticated read access becomes available.
+
+### 3.3 Handoff for this pipeline
+Only Phase 4 (L4, blocked on auth) and Phase 6 (handoff/record) remain; Phase 5 (12! without duck pin) stays gated on an exact 12-word set with an ambiguous duck pin. The order identity (`round7-unclaimed-frontier`, session `1-0-task-20270101-071648-ed1816`) is preserved. Do not dispatch a second plan or CPU-heavy sweeps while the orphan duplicate 11! sweep consumes ~9 cores.
 
 ---
 
@@ -77,12 +90,12 @@ The genuinely unclaimed frontier is therefore L3, L4, and the uncosted 12! fallb
 1. Phase 1 review/record (this memo) — 0 derivations, ≤120 s.
 2. Phase 2 combined-manifest capture-only preflight — 0 derivations, ≤120 s; cross-check `--dry-run` baseline.
 3. In-flight R7-A..E execution (owner: `round7-paradigm-shift-1-execute`) — do not duplicate; stop on match.
-4. Phase 3 French/non-English — after Phase 2, or in parallel only if the runner shares the manifest and has ≥10 free cores.
-5. Phase 4 X reply threads — after Phase 2; 0 derivations if no auth/new words.
+4. Phase 3 French/non-English — **CLOSED** (exhausted by `1-1-execute` / `6cd326b`); 0-derivation no-op, do not re-run.
+5. Phase 4 X reply threads — after Phase 2; 0 derivations if no auth/new words (current capability check: parent-only, no auth).
 6. Phase 5 12! fallback — only after R7-D pins an exact 12-word set and the duck pin is ambiguous/fails; one set, ≤7,200 s.
 7. Phase 6 record/commit — only plan/index files; emit `stage_yield`.
 
-Parallelization note: R7-C (audio/OCR) and Phase 3 (French) can share CPU only if the combined manifest is shared and the runner enforces a global wall-clock cap; otherwise run sequentially to avoid skewing the R6-measured throughput assumptions (6,807 valid phrases/s on 10 cores).
+Parallelization note: no CPU-heavy sweeps should be launched while the orphan duplicate 11! sweep consumes ~9 cores; Phase 3 and Phase 4 cost 0 derivations.
 
 ---
 
