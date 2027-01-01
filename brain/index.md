@@ -29,3 +29,4 @@
 - [[learnings/seedphrase-challenge-verification]]
 - [[learnings/seedphrase-challenge-consolidation]]
 - [[learnings/seedphrase-challenge-round3-unswept]]
+- [[learnings/seedphrase-challenge-round5-visual]]
