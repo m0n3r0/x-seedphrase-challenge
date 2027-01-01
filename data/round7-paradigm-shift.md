@@ -351,3 +351,57 @@ E paths are 767 unique indices (128 3-level account' + 128 5-level account'/0'/0
 account-0 0'/change/address, skipping the 0/0 duplicate), new vs R6's fixed 42-mode indices.
 R7-E Tier 2 was budget-stopped (4,864 of 5,000 phrases) by the 1200s wall; extending it would
 add ~1.4M derivations on the same already-negative path lattice.
+
+---
+
+## 10. Round 7 Stage 1 recovery order — preflight and independent A2/B re-execution
+
+Session `round7-stage1-sweep-recovery-0-execute-20270101-085222-6ccecc`, worktree
+`.worktrees/round7-stage1-recovery` (branch `round7-stage1-recovery`).
+
+Overlap note: §9 is the canonical full Stage-1 log written by the R7-E order. This order
+independently re-ran R7-A2 and R7-B with its own budgets (per the recovery task) and
+re-confirmed D3 from the orphan log. Both executions are negative and consistent; §9's
+numbers and §10.2/§10.3 numbers are different runs, not duplicates of the same triples.
+
+### 10.1 Preflight — all gates passed; no media work performed
+
+| Check | Result |
+|---|---|
+| Orphan sweep `pgrep -f 'round7_permute_verify.py --sets pineapple_fruit'` | No such process running (early hits were the pgrep/subshell itself). `analyze/out/r7_permute.log` shows all three sets complete with a SUMMARY — `pineapple_fruit`, `shaker_mix`, `sombrero_hat` each `raw=39,916,800 ... no match`; TOTAL `raw=119,750,400 valid=7,488,014 unique=7,487,000 wall=3222.1s`. **D3 is DONE — not re-run** (cost-aware-delegation). `analyze/out/r7/d_new.log` does not exist; the authoritative log is `analyze/out/r7_permute.log`. |
+| Capture-only R6 manifest | `--capture-only` re-run: `raw=7,642,424 valid=477,151 unique_total_after_capture=917,196` — **917,196 unique 16-byte entropies confirmed** (458,412 Rounds 1–6 + 458,784 R6-A..G). |
+| `analyze/round6_verify.py --self-test` | **42/42** distinct modes, all §4.3 vectors, zero-overlap tree parity, target not matched by the canonical test vector. |
+| Media/ASR dependency status (recorded only, no media work) | `ffprobe` 9.0.2, `torch` 2.8.0, `easyocr`, `tesseract` 5.5.3 present. **`openai-whisper`, `vosk`, `transformers` absent** → no transcription backend; recorded capability gap, not a blocker for R7-A/B. R7-C is owned by `round8-asr-audio` and was not touched. |
+
+### 10.2 R7-A2 — new passphrases on the top 20k R6 phrases
+
+- 50 candidate full-sentence/quote/numeric passphrases; **0** collided with R6's 19
+  (`build_passphrase_list` filters against `R6_PASSPHRASES_NONEMPTY`), so all 50 were new.
+- 2.5M cap required trimming: `20,000 x 38 pp x 3 paths = 2,280,000` + Tier 2
+  `5,000 x 42 = 210,000` = `2,490,000` ≤ 2.5M. 12 candidates budget-trimmed
+  (not dropped for disjointness); log records `new_passphrases_used=38`.
+- **NEGATIVE**, 2,490,000 derivations, 424.2 s, no deadline hit (`timed_out_tier1=False`), exit 0.
+- Disjointness: every `(phrase, passphrase, path)` is new; R6's 19 passphrases and 42-mode
+  slices were not re-run.
+
+### 10.3 R7-B — tweet ciphertext: B1 route grid, B2 Vigenere/Quagmire, B3 42-mode
+
+- Parser premise held: 63/63 tokens, family counts B=13/M=13/R=13/A=12/T=12 (matches R4's
+  selftest); 43 tokens decode to non-BIP39 English words (expected — the tweet plaintext is
+  a sentence, not a 12-word mnemonic).
+- B1: 5! family orders x 8 routes = 960 routes plus position rules (every 5th, prime and
+  Fibonacci positions, run lengths mod 2048, family base-5 mod 2048) → **34,008** windows.
+- B2: 120 renamings x 3 numeric sources x mod 2048/26/13, the 63 token values mod 2048, and
+  Quagmire (5 family alphabets x 4 keywords x 120 orders) → **477** candidates.
+- Checksum pre-filter (a bad checksum has no entropy): **34,485 raw → 539 checksum-valid**
+  (1.56%); the rest cannot derive the target and were not spent.
+- B3: Tier 1 539 x 3 = 1,617; Tier 2 539 x 42 = 22,638 → **24,255 derivations, NEGATIVE**,
+  70.7 s, exit 0, inside the 900 s / 1M cap.
+- R4's 22 plaintext windows x 9 paths were not re-run; only the 42-mode engine and token
+  stream were shared.
+
+### 10.4 Not in this order's scope (recorded, not run)
+
+- R7-C media/ASR (owned by `round8-asr-audio`); R7-D1/D2 and any D3 re-run; R7-E index
+  lattice; R7-A1 (already 756 derivs / 0 hits).
+- No exact match, so `todos.md` `#1` stays `[ ]` and no seed/keypair was written to git.
