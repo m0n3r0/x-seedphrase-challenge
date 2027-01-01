@@ -785,3 +785,38 @@ commit of others' work. All git commands were read-only (`status`, `log`, `show`
 `brain/learnings/seedphrase-challenge-round7-stage1-repair-closeout.md` (new), `brain/index.md`
 (one Learnings line), this §13, and `todos.md` (#7 ticked `[x]` negative; #1 stays `[ ]`).
 No `analyze/` outputs, no generated artifacts, no secrets.
+
+### 13.7 Round 7 repair closeout — stage 1 (0 derivations)
+
+Session `round7-stage1-repair-closeout-1-execute-20270101-110419-e1200a`, worktree
+`round7-stage1-repair-closeout-1-execute`, base `e42f4d3` (= main after stage 0;
+`origin/main` `d2998c5` is an ancestor). **0 derivations.** No R7-E (29,080,038), no
+D1/D2 (190,428), no 11!/12!/C(14,12), no `sweep.sh`, no manifest rebuild/edit, no
+media/ASR/OCR, no fund transfers, and no merge of a nonexistent worktree/branch.
+
+**Stage-1 merge-check failure (bookkeeping, not lost work).** The repair order's stage 1
+exited 0 after committing the completed R7-E work to `main` at `7a88ea9` (and amending it);
+the loop's merge pre-check then failed with `merge check: exit status 128` because there was
+no separate worktree branch to merge. `7a88ea9` contains `analyze/round7_e_wallet_scope.py`,
+the R7-E learning, `data/round7-paradigm-shift.md` §12, and `brain/index.md`;
+`02263f4`/`8cd6ad4` contain D1/D2/D3. Root was clean at `7a88ea9`; no repair-1
+branch/worktree was left behind. Nothing was lost; no re-merge was attempted.
+
+**Disposition.** Do not re-run R7-E (29,080,038 derivs) or D1/D2 (190,428 derivs). The
+superseded `round7-stage1-sweep-recovery` order's stages 1–3 are merged/superseded and must
+be skipped if re-dispatched. The repair order's stage 1 is recovered by commit-to-main;
+stage 2 handoff closes the order. Prevention: when a stage's deliverables are already on
+`main` and the root is clean, record them and skip the merge pre-check; never retry a
+29M-derivation run solely because a merge pre-check failed; the loop's merge check should
+treat an ancestor commit on `main` as merged.
+
+**#7 closeout / #1.** #7 is closed as a recorded negative: E1 link recorded (target
+`6tCQWcf...` is not the sweep destination; `FUHR6Guebv4ErmErPRBENpWSgLuVj1XBCswZBy28CyRs`
+is), E2 new slices 29,080,038 derivs / 0 hits / 248.3 s with the old 55,567,616 skipped,
+E3 not run (R1 seed not recoverable); link unfunded. `#1` remains `[ ]` — no exact pubkey
+match. Corrections: 11:06:57Z is 100 USDC and 11:13:03Z is 0.1 SOL; 11:21:26Z is a
+Jupiter swap.
+
+**Files changed.** `brain/learnings/noodle-recovery-postmortem.md` (new section), this
+§13.7, and `todos.md` (#7 note; `#1` stays `[ ]`). No new learning file, so no
+`brain/index.md` entry. No secrets, no `analyze/out/`, no generated logs.

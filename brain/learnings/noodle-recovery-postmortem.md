@@ -131,3 +131,42 @@ No manifest file is tracked. The manifest is generated in memory by the recovery
 - **Active recovery order:** stage 1 (R7-D1/D2) in flight; stages 2 (R7-E) and 3 (handoff) pending. If a genuinely new slice is required later, dispatch a new order with a new `(phrase, passphrase, path)` unit — do not re-queue.
 
 **0 derivations. No exact match. No secrets. No `.noodle/` or `todos.md` edits.**
+
+---
+
+## 9. Repair closeout / stage-1 merge-check failure (2027-01-01T11:04Z)
+
+**Status:** COMPLETE — record/closeout only. 0 derivations, 0 sweeps, 0 media/ASR/OCR,
+0 re-queue, 0 merge retry, 0 `.noodle/` edits. The only `todos.md` change is the #7 note
+required by this stage; `#1` stays `[ ]`.
+
+**Failure mode:** The repair order's stage 1 exited 0 after committing the completed R7-E
+work to `main` at `7a88ea9` (and amending it). The loop's merge pre-check then failed with
+`merge check: exit status 128` because there was no separate worktree branch to merge. This
+is a bookkeeping/pre-check failure, not a lost-work or compute failure.
+
+**Evidence:**
+- `7a88ea9` contains `analyze/round7_e_wallet_scope.py`, the R7-E learning
+  (`brain/learnings/seedphrase-challenge-round7-e-wallet-scope.md`),
+  `data/round7-paradigm-shift.md` §12, and `brain/index.md`;
+  `git merge-base --is-ancestor 7a88ea9 main` exits 0.
+- `02263f4`/`8cd6ad4` contain D1/D2/D3; both are ancestors of `main`.
+- Root was clean at `7a88ea9`; no `round7-stage1-sweep-recovery-repair-1*` branch or
+  worktree was left behind (`git branch --list` empty; `git worktree list | grep repair-1`
+  no match).
+- Stage 0's commit `e42f4d3` is on `main`; this stage builds on it with 0 derivations.
+
+**Disposition:** Do not re-run R7-E (29,080,038 derivs) or D1/D2 (190,428 derivs). The
+superseded `round7-stage1-sweep-recovery` order's stages 1–3 are merged/superseded and must
+be skipped if re-dispatched. The repair order's stage 1 is recovered by commit-to-main;
+stage 2 handoff closes the order.
+
+**Prevention:** When a stage's deliverables are already on `main` and the root is clean,
+record them and skip the merge pre-check. Never retry a 29M-derivation run solely because a
+merge pre-check failed. The loop's merge check should treat an ancestor commit on `main` as
+merged (`git merge-base --is-ancestor <commit> main` exit 0) instead of requiring a separate
+worktree branch.
+
+**Files changed:** `brain/learnings/noodle-recovery-postmortem.md` (this section),
+`data/round7-paradigm-shift.md` §13.7, `todos.md` (#7 note; `#1` stays `[ ]`). No new
+learning file, no `brain/index.md` entry, no secrets, no `analyze/out/`, no generated logs.
