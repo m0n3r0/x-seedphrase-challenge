@@ -421,9 +421,29 @@ The concentrated 49–58 s text (`follow`, `okay`, `hard`, plus `ill`) is consis
 
 **Status: NOT SCHEDULED / GATED.** Phase 5 requires an **exact 12-word pin** (all 12 individually confirmed; the 12th resolved by evidence, not a 2048 completion, synonym, or duplicate-tag guess) **and** an ambiguous/contradicted duck pin. The exact pin does not exist: Phase 2 produced a 12-node graph but no exact 12-word set (`C01` is the single unknown position; the 11 core + 3 non-BIP39 cards are not a 12-word set), and Phase 3 produced 10 ambiguous new words with 0 core-word observations and `not_pinned`. Therefore **12! must never run on an unpinned set**; no 11!/12! was run in this stage.
 
-**Correct next action:** the `overview.md §5` bounded pinning sweep (<=2M phrases, <=300 s, Tier A only, 91 drop-2 subsets x up to 3 synonym/duplicate resolutions x 2,048 completions on the highest-evidence set(s)) or continued OCR/reply/author pinning. If a pin record later appears, re-evaluate G1–G4; on one of the three exhausted sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) require explicit acceptance of the disclosed 1/12 re-derivation (7,484,400 Tier-A + up to 780,000 Tier-B) before running `12! --pin none`; one set only, <=7,200 s, <=90,592,800 derivations. If the duck pin is solid and the set is not exhausted, the correct search is 11! with `w1=duck` on a non-exhausted pinned set, not 12!.
+**Bounded pinning sweep result (backlog #1) — completed negative.** Stage-0 ran the `overview.md §5` step-1 sweep (`round8-pin-sweep-1-execute`, commit `feea414`; record `data/round7-paradigm-shift.md §6.5` and `brain/learnings/seedphrase-challenge-round8-pin-sweep.md`):
 
-**No 12!, no 11!, no 14-choose-12 Cartesian product, no unpinned sweep in this stage.**
+| Metric | Value |
+|---|---:|
+| Drop-2 subsets enumerated / retained / logged-not-run | 91 / 3 / 88 |
+| Synonym tuples / raw 2048-completion slots | 5 / 10,240 |
+| Unique checksum-valid candidates | 661 |
+| Manifest duplicates / local duplicates / exhausted slices / invalid | 0 / 0 / 0 / 0 |
+| Checked candidates / Tier-A derivations (×3 paths) | 661 / 1,983 |
+| Wall seconds (preload 9.01 + capture 12.21 + verify ~0.8) | 22.03 |
+| Budget (≤2M phrases / ≤300 s) used / cap hit | 661 / 22.03 s / no |
+| Space / new coverage | 1.0000 / 1.0000 |
+| Per set (`pineapple_fruit` / `sombrero_hat` / `shaker_mix`) | 151 / 390 / 120 |
+| Exact matches | 0 |
+| Result / exit | `completed_negative` / 0 |
+
+The three retained subsets are the D2 top-3 / 11!-exhausted word sets, but every candidate is non-duck/senior-first and the explicit filter logged 0 exhausted-slice skips; the sweep did not re-derive their 11! slices. The other 88 subsets drop two of the three non-BIP39 cards and do not retain the 11-word core; they were logged, not run. This is not a `C(14,12)` Cartesian product and was not widened. No 11!, no 12!, no 42-mode, no passphrase expansion, no media/ASR/OCR, no manifest edit, no `sweep.sh`, no fund transfers. No 12-word pin was established: a 2048 completion is not a pin, and no candidate matched. `todos.md` #1 remains `[ ]`; #5 remains GATED/blocked.
+
+**Correct next action:** the bounded stage-0 sweep is complete and negative; the remaining path is continued OCR/reply/author pinning (a new pin record with ≥12 independently evidenced words, the 12th by evidence rather than a completion/synonym/duplicate guess) or a new evidence source. If a pin record later appears, re-evaluate G1–G4; on one of the three exhausted sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) require explicit acceptance of the disclosed 1/12 re-derivation (7,484,400 Tier-A + up to 780,000 Tier-B) before running `12! --pin none`; one set only, <=7,200 s, <=90,592,800 derivations. If the duck pin is solid and the set is not exhausted, the correct search is 11! with `w1=duck` on a non-exhausted pinned set, not 12!.
+
+**Single GO condition (unchanged):** an exact 12-word pin record containing the six required elements (set label; per-word source/location/confidence and 11-core confirmation; how the 12th was resolved with no synonym/duplicate-tag/2048-completion guess; duck-pin evidence and whether the set is exhausted; manifest 917,196 loaded + zero-repeat filter confirmation; producing order/session and timestamp) **plus** G2 (ambiguous/contradicted duck pin), G3 (not an exhausted set without recorded acceptance of the 1/12 re-derivation), and G4 (manifest available, no competing analysis job). No such record exists; #5 stays GATED.
+
+**No 12!, no 11!, no full 14-choose-12 Cartesian product, no 42-mode/passphrase expansion, and no unpinned full sweep in this stage; the bounded stage-0 pinning sweep (91 subsets enumerated, 3 core-retaining swept) completed negative. No order dispatches 12!/11!/C(14,12).**
 
 ### 11.6 Commit / verify / deschedule actions
 
