@@ -175,3 +175,86 @@ Frames used: the 24 cached scene-2 PNGs `s2_01.png`..`s2_24.png` only (no media 
 **Handoff / artifact.** The artifact is `analyze/out/r8/redstring_graph.json` (gitignored; no `found.txt`). The recovery order's R7-D1 stage, if it runs afterwards, MUST consume this artifact (frames, 14-card atlas, 25 repeatable edges, 12-node adjacency, walks, candidate provenance) and must NOT re-derive the graph or re-run the Hough pass. If the artifact is absent, re-run the exact command above (23.7 s) before any graph-based candidate work. `todos.md` `#1` remains `[ ]`: 0 exact pubkey matches.
 
 **Exit-code contract.** 0 = completed/negative or budget-exhausted partial; 2 = premise failure (G1/G2/G3) or fatal input/dependency error; 4 = exact match (phrase written to gitignored `analyze/out/r8/found.txt`, never committed).
+
+---
+
+## 9. Gating review (backlog item 10) — independent go/no-go for the gated 12!
+
+**Status:** provisional **NO-GO for 12!** as of 2027-01-01 (JST). This review runs 0 derivations: no 12!, no 11!, no 14-choose-12 Cartesian product, no OCR/ASR re-run, no media re-fetch, no `sweep.sh`. It is an independent read of `brain/plans/round8-disjoint-frontier/{overview,phases}.md` and the complete ASR evidence before any dispatch; it does not execute Phase 5.
+
+**Prerequisite check (0 derivations).** `round8-disjoint-frontier-execution` stage 1 — every-frame OCR — is still in flight: `python3 analyze/round8_everyframe_ocr.py --media analyze/out/r7 --fps 1 --max-seconds 900`, PID 2221 at review time, elapsed ~1 min, ~28% CPU. It was not stopped, and no partial OCR output was read or consumed; the pin record must be built only from that order's completed/filtered output. Active claims: `round8-asr-audio` owns ASR; `round7-stage1-sweep-recovery` stage 2 owns R7-E. Backlog dispositions: item 6 in-flight (OCR), item 7 queued (R7-E), item 8 deferred (manifest-preflight overlap), item 9 loop infrastructure (not agent work). `todos.md` `#1` remains `[ ]`.
+
+### ASR evidence review (complete, 0 matches)
+
+Two independent executions of the active ASR order, both negative and both capability gaps:
+
+| Execution | New hallucinated BIP39 tokens | Derivations | Seconds | Result |
+|---|---|---:|---:|---|
+| `round8-asr-audio-0-execute` | `boring, game, have, this, water, what, you` (7) | 803,000 | 416.7 | 0 matches |
+| `round8-asr-audio-1-execute` | `next, video, water, you` (4) | 42,255 | 20.3 | 0 matches |
+
+- **No intelligible speech.** Both videos carry music/SFX; forced-English runs repeat one hallucinated sentence every 2 s with identical `avg_logprob`/`no_speech_prob` — the textbook Whisper music-hallucination class, not spoken content. The union of both samples is 9 tokens, every one an artifact; no genuine transcript-derived BIP39 word exists in either run.
+- The two runs share `water`/`you`; quote each run's own count rather than summing as if the expansion sets were disjoint.
+- **Do-not-repeat:** do not re-run faster-whisper `base`/`small` on the two 16 kHz WAVs or either expansion. The union of 9 tokens is the exhausted ASR vocabulary; a re-run needs new audio, a different engine/model family, or a new modality.
+- **Gating consequence:** ASR contributes zero usable words. The GO pin must be carried by OCR/reply/author evidence; the ASR integration must be recorded as a confirmed negative, not as a candidate source.
+
+### (a) Exact GO criteria for 12!
+
+12! may dispatch only when ALL of the following hold, on ONE pinned set:
+
+1. **Exact 12-word pin.** All 12 words individually confirmed. The admissible pin shape is the 11 exact corkboard core words (`senior, trophy, duck, alien, horn, key, army, menu, cactus, skate, globe`) plus a 12th word resolved by independent evidence. No synonym guess, no duplicate-tag guess (`7`: army/cocktail shaker; `12`: skate/globe), no 14-choose-12 assumption.
+2. **No completion standing in for a word.** A 2048 completion is not a pin. It is the bounded pinning sweep only (11 known + one unresolved slot, ≤2048 completions, ≤2M phrases, ≤300 s, Tier A only); it can surface a 12th word, but it promotes to GO only when that 12th word itself carries independent evidence (OCR timestamp/confidence, ASR transcript segment, reply text, or author confirmation). A set pinned only by a completion does not qualify.
+3. **One set only.** A single pinned 12-word set per invocation; never auto-expand to a second set, a passphrase, or a newly proposed set without a new review.
+4. **Never on an unpinned set.** If G1 fails, skip 12! and record the structural gap; the unpinned fallback is `overview.md §5` (bounded pinning sweep), not a 12! expansion.
+5. **G2 (duck pin ambiguous/contradicted) must also hold.** 12! is the remaining ordering search only if "start with the duck" does not reliably pin `w1=duck`. If the duck pin is solid, the correct search is 11! with `w1=duck` on a non-exhausted pinned set, not 12!.
+6. **G3/G4** as in `phases.md` Phase 5: not one of the three 11!-exhausted sets unless explicit acceptance is recorded; capture-only 917,196-entropy manifest available; no competing ASR/analysis job consuming cores.
+
+### (b) F1 disclosure — the 12!/exhausted-11! overlap
+
+`12! --pin none` is a superset, not a disjoint search. On any of the three 11!-exhausted sets (`pineapple_fruit`, `shaker_mix`, `sombrero_hat`) it re-derives that set's exhausted `w1=duck` slice as exactly 1/12:
+
+- raw 39,916,800 (= 11!), checksum-valid 2,494,800, Tier-A 7,484,400 (= 3 × 2,494,800);
+- plus up to 780,000 Tier-B derivations if the 12! top-20k slice covers that set's prior Tier-B top 20k (each prior run used 780,000/set);
+- disclosed re-derivation is therefore 7,484,400 of 90,592,800 Tier-A+B (8.26%) before any Tier-B re-cover; report the overlap fraction per run.
+
+**Acceptance rule:** explicit acceptance is required **only** for an exhausted set. Otherwise dispatch 12! only on a pinned set that is not one of the three exhausted sets, or add a non-duck pin mode to `analyze/round7_permute_verify.py` (the engine exposes only `--pin duck|none`). On an exhausted set without recorded explicit acceptance, skip Phase 5 and record the structural gap — do not run 12! silently and do not present it as zero-overlap.
+
+### (c) Budget and verification contract
+
+- **One set:** ≤7,200 s and ≤90,592,800 derivations = 89,812,800 Tier-A (12! raw 479,001,600 / 16 checksum-valid 29,937,600 × 3 primary paths) + 780,000 Tier-B (20,000 × 39 modes).
+- **Exact equality only:** success is exact 32-byte SLIP-0010 Ed25519 `m/44'/501'/0'/0'` pubkey equality to `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` (Tier A additionally includes `m/44'/501'/0'` and `raw:seed[:32]`, already inside the 89,812,800 count). No partial, visual, phonetic, OCR, or probabilistic match counts. `analyze/verify.py` re-verifies any reported match before `todos.md` `#1` changes.
+- **Stop everything on a match** (exit 4): re-verify, record redacted evidence, commit no secrets. Budget exhaustion → deschedule with the exact coverage fraction; no auto-expand.
+- At the measured rates (5,450 valid/s R7 permute; 6,807 valid/s R6 Tier A) the full set is ≈5,492 s / ≈4,397 s, so 7,200 s covers one set under either rate; 3,600 s covers ≈19.6M–24.5M valid phrases (65.5–81.9% of 29,937,600). The 7,200 s cap must not be silently extended.
+
+### (d) Provisional verdict and the single GO condition
+
+**Verdict: NO-GO for 12! now.** The 12-word set is unpinned (11 exact core words plus 3 non-BIP39 cards; only synonym-resolved 11! sets exist) and stage 1 OCR is still in flight. No 12! dispatch, no unpinned 11!/12!, no second set.
+
+**Single condition that flips it to GO:** an exact 12-word pin from the OCR/ASR/reply integration — all 12 words independently evidenced, with the 12th resolved by evidence rather than a 2048 completion, and the duck-pin ambiguity gate (G2) satisfied. Because ASR contributes zero usable words (all 9 tokens hallucinated), the pin must be carried by OCR/reply/author evidence; the ASR integration must be recorded as a confirmed negative.
+
+**Record that must exist first:** a written pin record in `brain/plans/round8-disjoint-frontier/review.md` (or the producing order's record) containing, before any 12! dispatch:
+
+- the exact 12 words and a set label;
+- per-word evidence: source (OCR/ASR/reply/author), location/timestamp or quote, confidence/token value, and confirmation that each of the 11 core words matches the exact board text;
+- how the 12th was resolved, and an explicit statement that no word is a synonym, duplicate-tag, or 2048-completion guess;
+- the duck-pin evidence: why "start with the duck" does/doesn't pin `w1=duck` (G2), and whether the set is one of the three 11!-exhausted sets;
+- confirmation that the 917,196-entropy manifest is loaded and the zero-repeat filter will run;
+- the producing order/session and timestamp.
+
+Until that record exists, 12! stays NO-GO. If the pin arrives with a solid duck pin, the correct next search is 11! on a non-exhausted pinned set, not 12!.
+
+### (e) Non-actions
+
+- No 12!, no 11!, no 14-choose-12 Cartesian product, no sweep on an unpinned set.
+- No OCR/ASR re-run and no consumption of partial OCR output (stage 1 in flight, PID 2221); no media re-fetch.
+- No edit to `analyze/round7_permute_verify.py` or the 917,196-entropy manifest — both are in use by the active recovery sweep; a non-duck pin mode would be a separate reviewed change, not a side edit.
+- No secrets, seed phrases, private keys, keypair files, `analyze/out/`, `data/`, or `sweep.sh` in any commit.
+- Only `brain/plans/round8-disjoint-frontier/review.md` (and, if needed, `brain/plans/index.md`) changes in this review.
+
+### Backlog dispositions (no dispatch)
+
+- Item 5 (gated 12!): blocked by this review — no pin; remains `[ ]` until the pin record exists and G1–G4 pass.
+- Item 6 (OCR/ASR/reply → pinned set): in-flight, stage 1 OCR claimed by `round8-disjoint-frontier-execution`; not duplicated.
+- Item 7 (R7-E funding trace): queued in `round7-stage1-sweep-recovery` stage 2; not started here.
+- Item 8 (917,196 manifest refresh): deferred — overlaps the active recovery order's manifest preflight.
+- Item 9 (noodle recovery): loop infrastructure, not agent work.
