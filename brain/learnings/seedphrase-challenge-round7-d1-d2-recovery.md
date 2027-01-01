@@ -53,3 +53,55 @@ Scope: D2 record + D1 physical/graph orders; D3 orphan-aware skip; no media.
 D3 11! was not rerun (orphan complete per the order's skip rule); R7-C media/
 ASR is owned by `round8-asr-audio`; R7-E was already negative in the prior
 order. No exact match; `todos.md` #1 remains `[ ]`.
+
+---
+
+## Closeout — stage 1 recovered by merge, not re-run
+
+Repair session `round7-stage1-sweep-recovery-repair-0-execute-20270101-102926-5abf6c`
+(repair order `round7-stage1-sweep-recovery-repair`, stage 1). The stalled cook
+session exited 09:43Z with a clean committed worktree and no
+stage.completed/merge event. This stage merged the existing D1/D2 work instead
+of re-running it (subtract-before-you-add).
+
+- **Merge:** `02263f4` (`merge(round7): stage 1 D1/D2 recovery results`),
+  parents `832ee32` + `8cd6ad4`. `git merge-base --is-ancestor 8cd6ad4 main`
+  succeeds. Root clean after commit (`git status --short` empty,
+  `git diff --check` clean). `git log --oneline -3 main` shows `02263f4`,
+  `832ee32`, `399009d`; the three branch commits (`e627b60`, `6e2d6f4`,
+  `8cd6ad4`) are the merge's second-parent chain
+  (`git log --oneline 8cd6ad4~3..8cd6ad4` lists exactly those three).
+- **Stage 1 status: complete by merge, not re-run.** 0 derivations; no D1/D2/D3
+  rerun, no media/ASR/OCR, no manifest rebuild/edit, no sweeps, no fund
+  transfers.
+
+### D2 pinning record (0 derivations)
+
+- 91 drop-2 subsets (C(14,2)), 268 duplicate-resolution variants, 716 variant
+  records, 4 canonical-order valid sets. Top 3: `pineapple_fruit` 34.0,
+  `sombrero_hat` 34.0, `shaker_mix` 33.0.
+
+### D1 physical/graph sweep (negative)
+
+- 63,476 unique / 190,428 derivations / 0 hits / 73.5s / exhausted
+  (402 orders). `analyze/round7_d1_orders.py`.
+
+### D3 skip and caveat
+
+- D3 skipped per orphan-complete: `analyze/out/r7_permute.log` has all three
+  sets + SUMMARY; `analyze/out/r7/d_new.log` is absent.
+- Caveat: `--pin duck` pins `base[0]` (`senior`), not `duck`. The duck-lead
+  11! is covered by the `d6c6f1a` 24,804,042-derivation / 0-hit D3 record (the
+  1-1-execute / `6cd326b` run log). The orphan log itself executed the
+  senior-lead path, so any future D3 run must assert `duck` at w1 explicitly.
+- No exact match; `todos.md` #1 stays `[ ]`.
+
+### Duplicate-dispatch guard
+
+- No other order dispatches R7-E/Stage-1. The recovery order's stage 2 (R7-E,
+  new Round-1 wallet-link scope) and this repair order's stage 2 (R7-E) are
+  the only R7-E dispatchers, both pending. The failed `round7-paradigm-shift`
+  order is not re-queued.
+- The recovery order's stale stage-1 `active` flag is superseded by this
+  merge. If the loop re-dispatched recovery stage 1, do not re-run — record
+  and skip. No re-dispatch occurred in this session.
