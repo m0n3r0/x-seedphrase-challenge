@@ -217,3 +217,40 @@ these families in the next round.
 5. **Path/passphrase check on any new candidate family.** README says no passphrase, so test
    `""` first, then the 9 paths in `analyze/phase5_verify.py` plus image-hinted passphrases
    only for small bounded families.
+
+## Phase 7 — round-3 unswept mechanisms (negative result)
+
+Status: **NOT SOLVED**. Exact pubkey match to `6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV` did not occur.
+Tool: `analyze/round3_verify.py` (imports `analyze/verify.py` primitives; fast derivation loop
+cross-checked against `pubkey_from_words` / `derive_path` on `["abandon"]*12`, and `analyze/verify.py`
+CLI exercised on a representative canonical candidate). No phase-5 families or unbounded 345M
+search were repeated; no 20-word Cartesian pools were used.
+
+Inputs (round-2 canonical naming rule R):
+- `R7 = {1:parrot, 3:guitar, 4:panda, 5:book, 6:tower, 9:sock, 12:trophy}` (7 white badges).
+- `R8 = R7 + {2:coin}` (adds the distinct gold coin bearing a white `2` from the Hermes review).
+- Small canonical pools of prominent unmarked scene objects (BIP39 only):
+  `V8 = {duck, coin, cactus, key, dice, cup, banana, lemon}`,
+  `V10 = V8 + {trumpet, scissors}`, `V_CORE = V10 + {shoe, machine, paper, cash, hat, glove, lamp, box, desk, cat}`.
+- `D_WORDS` = all 11 BIP39 d-words in the canonical scene vocabulary (`desk, diamond, dice, dog, doll, dolphin, donkey, door, dress, drum, duck`);
+  `NON_C_WORDS = V8 \ {c...}` = `{duck, key, dice, cup, banana, lemon}`.
+- Reading orders: ascending `1..12`, descending `12..1`, `+7` from 1, `+7` from 9 (duck cluster),
+  and new `-7` from 1 (`1,6,11,4,9,2,7,12,5,10,3,8`).
+
+| Family | Mechanism | Phrases | Passphrases | Paths | Derivations | Result |
+|---|---|---|---|---|---|
+| `canonical_R7` | R7 fixed, 5 unknown slots from V8, 5 orders | 163,840 | 1 (`""`) | 9 | 1,474,560 | no match |
+| `canonical_R8` | R8 fixed, 4 unknown slots from V10, 5 orders | 50,000 | 1 (`""`) | 9 | 450,000 | no match |
+| `m5_letter` | M5: w1 starts with `d` (11 D_WORDS), w2 does not start with `c` (6 NON_C_WORDS), R7 elsewhere, 4 unknown slots from V8, asc + step7-from-1 | 450,560 | 1 (`""`) | 9 | 4,055,040 | no match |
+| `idx_arithmetic` | `1+7=8` as `idx(w8)=idx(w1)+idx(w7)` (0-based, 1-based, mod 2048), w1 in D_WORDS, w7 in V_CORE, w2 in NON_C_WORDS, R7 elsewhere, 2 orders | 384,000 | 1 (`""`) | 9 | 3,456,000 | no match |
+| `idx_plus7` | `1+7=8` as `idx(w8)=idx(w1)+7` (0-based, 1-based, mod 2048), w1 in D_WORDS, w2 in NON_C_WORDS, R7 elsewhere, 2 orders | 168,960 | 1 (`""`) | 9 | 1,520,640 | no match |
+| `literal_indices` | `1+7=8` as literal BIP39 words at indices 1,7,8 (0-based `ability, abstract, absurd`; 1-based `abandon, balance, banana`), R7 elsewhere, 2 orders | 1,280 | 9 (image-hinted) | 9 | 103,680 | no match |
+| `eight_word_duck` | 8-word sequence starting with `duck`, w2 in NON_C_WORDS, w3..w6 from R7, w7 in V_CORE, w8 by idx relation (or V8 if sum >= 2048); tested as 8-word phrase and as first 8 of a 12-word phrase with canonical tail `sock trophy coin key` | 410 | 9 (image-hinted) | 9 | 33,210 | no match |
+
+Total: **1,219,050 phrase evaluations / 11,093,130 derivations**, no exact match. Empty passphrase
+was tested first on every family; the 9 image-hinted passphrases were applied only to the two small
+families (`literal_indices`, `eight_word_duck`). All 9 derivation paths from phase 5 were used.
+
+Do not repeat these seven families in a subsequent round. The 5 missing badge numbers (2,7,8,10,11)
+and the exact `1+7=8` mechanism remain unresolved; a solution requires a new visual/encoding
+hypothesis rather than a wider version of the same canonical-object Cartesian product.
