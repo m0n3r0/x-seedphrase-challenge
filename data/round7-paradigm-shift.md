@@ -319,4 +319,35 @@ and a hard deadline; it stops immediately on an exact target match. Total target
 - [x] Disjointness audit + Stage 1 combined-manifest plan written.
 - [ ] Stage 1 verification run (next order/stage): implement/execute R7-A..E, log results, stop on
       exact match, update `todos.md` only then.
+- [x] Stage 1 verification run: R7-A..E executed, all negative, results logged below;
+      `todos.md` #1 remains `[ ]` (no exact match).
 - [x] `brain/learnings/seedphrase-challenge-round7-design.md` + `brain/index.md` update + commit.
+
+---
+
+## 9. Stage 1 execution log (Round 7)
+
+Preflight: combined R6 manifest **917,196** (458,412 prior + 165,940 R6 new), rebuilt in 9-41s;
+R6 self-test 42/42 (prior). No exact match; `todos.md` #1 stays `[ ]`.
+
+| Family | Result | Raw | Checksum-valid | Unique | Derivs | Seconds | Note |
+|---|---|---|---|---|---|---|---|
+| R7-A1 | no match | - | - | - | 756 | 1.9 | 3 valid vectors x 6 pp x 42 modes |
+| R7-A2 | no match | 19,500 | - | - | 2,340,000 | 210.8 | 19,500 phrases x 30 pp |
+| R7-B | no match | 76,863 streams | 4,018 | - | 168,756 | 36.0 | 5! x 8 routes x 64 offsets, Vigenere/Quagmire |
+| R7-C | no match | 756 candidates | - | - | 31,752 | 1000.1 media / 3.3 check | new word "gain"; 10/10 hint1 + 16/60 final_hint frames OCR'd |
+| R7-D | no match | 119,750,400 | 7,488,014 | 7,487,000 | ~24,793,749 | 1358.7 | 3 pinned sets, duck pinned, 11! each + Tier B 20k x 39 |
+| R7-E | no match | 52,992 | - | - | 55,567,616 | 1231.0 | 48,128 x 767 Tier1 + 4,864 x 5 x 767 Tier2 (budget stop), 0 hits |
+
+R7-D per set (pinned 11 + 1, `w1=duck`, 11! permutations):
+
+- `pineapple_fruit`: raw 39,916,800 valid 2,494,861 unique 2,494,539; Tier B 20,000 x 39 = 780,000; 424.4s; no match.
+- `shaker_mix`: raw 39,916,800 valid 2,496,127 unique 2,495,802; Tier B 780,000; 423.5s; no match.
+- `sombrero_hat`: raw 39,916,800 valid 2,497,026 unique 2,496,659; Tier B 780,000; 489.2s; no match.
+
+Disjointness: manifest 917,196; D sets are disjoint pinned 12-word sets with duck at w1 and the
+remaining 11 permuted (11! each), so no R6-A order/rotation/swap/single-move triple repeats.
+E paths are 767 unique indices (128 3-level account' + 128 5-level account'/0'/0' + 511
+account-0 0'/change/address, skipping the 0/0 duplicate), new vs R6's fixed 42-mode indices.
+R7-E Tier 2 was budget-stopped (4,864 of 5,000 phrases) by the 1200s wall; extending it would
+add ~1.4M derivations on the same already-negative path lattice.
