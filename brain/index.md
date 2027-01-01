@@ -35,5 +35,6 @@
 - [[learnings/seedphrase-challenge-round6-recon]]
 - [[learnings/seedphrase-challenge-round6-verify]]
 - [[learnings/seedphrase-challenge-round7-design]]
+- [[learnings/seedphrase-challenge-round7-d1-d2-recovery]]
 - [[learnings/seedphrase-challenge-round7]]
 - [[learnings/seedphrase-challenge-round8]]
