@@ -175,3 +175,65 @@ Frames used: the 24 cached scene-2 PNGs `s2_01.png`..`s2_24.png` only (no media 
 **Handoff / artifact.** The artifact is `analyze/out/r8/redstring_graph.json` (gitignored; no `found.txt`). The recovery order's R7-D1 stage, if it runs afterwards, MUST consume this artifact (frames, 14-card atlas, 25 repeatable edges, 12-node adjacency, walks, candidate provenance) and must NOT re-derive the graph or re-run the Hough pass. If the artifact is absent, re-run the exact command above (23.7 s) before any graph-based candidate work. `todos.md` `#1` remains `[ ]`: 0 exact pubkey matches.
 
 **Exit-code contract.** 0 = completed/negative or budget-exhausted partial; 2 = premise failure (G1/G2/G3) or fatal input/dependency error; 4 = exact match (phrase written to gitignored `analyze/out/r8/found.txt`, never committed).
+
+## 9. Round 8 Phase 3 execution — every-frame OCR (order `round8-disjoint-frontier-execution-1-execute`, session `round8-disjoint-frontier-execution-1-execute-20270101-092020-1001d2`)
+
+**Status:** COMPLETED / NEGATIVE — exit 0, **0 exact matches, 0 derivations**. 900.2 s OCR (hard cap 900 s; overshoot is one job-boundary granularity), 1,007 / 1,184 job slots run, 73 / 73 readable frames, 247 token observations (221 strong), **10 distinct BIP39 words, 0 core-word observations, no 12-word pin, 0 candidates, 0 exact checks**. No media re-fetch, no ASR, no DTMF/Morse/spectrogram, no Hough, no 11!/12!, no `sweep.sh`, no `found.txt`.
+
+**Precondition / duplication check (0 derivations).** Both cached MP4s were present and byte-identical to the copies the ASR order fetched (`md5` pairs matched: `H0VkB2cHjIxNcHpl.mp4`, `fZdJXoKtF5CDgfdL.mp4`); both OCR engines were importable (tesseract 5.5.3, easyocr/torch). No already-existing every-frame OCR record exists: R6 used VLM quadrant crops only and R7-C C2 was designed but never executed, so this is not a duplicate. The Phase 2 artifact `analyze/out/r8/redstring_graph.json` exists (12-node adjacency, 25 repeatable edges, 11 full / 3,991 partial walk counts) but was **not consumed**: the candidate path needs a pin or exactly one new word, and neither held. If a pin had occurred, ≤10 orders would have been regenerated deterministically from that adjacency (starts C03/C12, cap 2000) and logged as regenerated, since the artifact stores counts rather than sequences.
+
+**Command (exact).**
+```
+python3 analyze/round8_everyframe_ocr.py \
+  --media analyze/out/r7 --fps 1 --max-seconds 900 \
+  --out analyze/out/r8/everyframe_ocr.json
+```
+(also `--selftest`: 17/17 logic assertions pass, 0 derivations, no media; exit 0.)
+
+**Frame sampling (no download).** `final_hint_1080p` 59.0 s / 24 fps / 1,416 frames → 64 sampled timestamps (59 at 1 fps + 5 native keyframes); `hint1_1080p` 9.056 s / 24 fps / 217 frames → 10 timestamps (9 + 1 keyframe). 74 timestamps total, **73 yielded readable frames**; all 73 were OCR'd. One timestamp produced no decodable frame (16 job slots for it, 14 of them in the skip accounting below).
+
+**OCR coverage (budget-scheduled, 900.2 s).** The job list is prioritized: Tesseract primary (`gray_contrast`, `gray_otsu`, `lab_L`) on every frame → EasyOCR primary (`gray_contrast`, `gray_otsu`) → Tesseract rest (`rot180`, `rot90`, `rot270`, `rgb_R/G/B`, `lab_a/b`, `gray_adapt`) → EasyOCR rest (`rot180`, `lab_L`). 1,007 slots ran:
+
+| Engine | Variants run | Slots | Frames covered |
+|---|---|---:|---|
+| tesseract | `gray_contrast`, `gray_otsu`, `lab_L`, `rot180`, `rot90`, `rot270`, `rgb_R/G/B`, `lab_a/b` | 861 | 73 / 73 |
+| tesseract | `gray_adapt` | 58 | 58 / 73 |
+| easyocr | `gray_contrast`, `gray_otsu` | 146 | 73 / 73 |
+| easyocr | `rot180`, `lab_L` (secondary) | 0 | 0 / 74 |
+
+177 slots were not run: 148 EasyOCR secondary-variant slots (budget exhausted before tier 6), 16 `gray_adapt` slots (15 readable frames after the budget cutoff + 1 for the unreadable timestamp), and 13 remaining slots of the unreadable timestamp (its four primary slots plus nine Tesseract rest variants). **Partial coverage is recorded, not widened**: the plan forbids lowering thresholds or re-fetching to force coverage.
+
+**Tokens (word / timestamps / confidence / engine / variant).** All 247 observations are from `H0VkB2cHjIxNcHpl.mp4`; `hint1_1080p.mp4` produced **0 tokens** at any confidence. 221 observations meet the evidence floor (tesseract ≥30, EasyOCR ≥0.40); 26 are weaker repeats of the same words (no word is weak-only).
+
+| Word | Obs / strong | Timestamps (s) | Engines | Variants | Conf range |
+|---|---:|---|---|---:|---|
+| `hard` | 44 / 44 | 57, 58 | tesseract | 11 | 54–96 |
+| `okay` | 40 / 38 | 50–58 | easyocr, tesseract | 11 | 0.4–78 |
+| `near` | 36 / 36 | 20, 21, 23 | tesseract | 12 | 32–56 |
+| `follow` | 32 / 32 | 49–58 | easyocr, tesseract | 12 | 0.9–96 |
+| `any` | 24 / 12 | 16, 25 | tesseract | 12 | 11–60 |
+| `ill` | 23 / 11 | 49, 57 | tesseract | 12 | 0–34 |
+| `all` | 12 / 12 | 13 | tesseract | 12 | 44 |
+| `lend` | 12 / 12 | 34 | tesseract | 12 | 37 |
+| `age` | 12 / 12 | 34 | tesseract | 12 | 39 |
+| `wet` | 12 / 12 | 47 | tesseract | 12 | 64 |
+
+The concentrated 49–58 s text (`follow`, `okay`, `hard`, plus `ill`) is consistent with the R6-E monitor-banner vocabulary; `start`/`will` are not BIP39 words and were not tokenized. The 13/16/20–23/34/47 s hits are single-frame or few-frame occurrences. **Zero observations of any of the 11 core words** (`senior trophy duck alien horn key army menu cactus skate globe`) at any confidence, and zero of the three non-BIP39 substitutions (`fruit`/`mix`/`hat`).
+
+**New BIP39 words / pin status.** New words outside the known puzzle vocabulary (11 core + `fruit`/`mix`/`hat`): `age, all, any, follow, hard, ill, lend, near, okay, wet` — **10**, all real exact-BIP39 tokens with timestamps and confidences, but none is a core word and the set is not 11 core + 1. Pin status: `not_pinned` — 10 distinct evidenced words (< 12), 0 core words, and > 1 new word so the 12-word set is ambiguous rather than merely missing one slot. Per `phases.md` Phase 3, candidate expansion is **descheduled**: no 12-word pin and no single unambiguous new word, so the derivation budget was not spent on R6 vocabulary or on a speculative 12th word. The ≤10-order / ≤2,048-completion path was not triggered, and no 11!/12! expansion was run (Phase 5 gate).
+
+**Ledger (raw / valid / unique / derivations / seconds / result).**
+
+| Metric | Value |
+|---|---:|
+| Candidate phrases raw | 0 |
+| Checksum-valid | 0 |
+| Zero-repeat duplicates | 0 |
+| Unique | 0 |
+| Exact SLIP-0010 checks / derivations | 0 / 0 |
+| OCR seconds / total seconds | 900.2 / 914.2 |
+| Result | `completed_negative` (exit 0) |
+
+**Interpretation / disjointness.** New modality (text detection) over new frame coverage (1 fps + native keyframes, both official videos), disjoint from R6's VLM quadrant audit, R7's DTMF/Morse/spectrogram pass, both Hough passes, and the active `round8-asr-audio` ASR modality (0 ASR work here). Because 0 phrases were emitted, 0 `(phrase, passphrase, path)` triples were created and the 917,196-entropy manifest was not loaded (no exact check → no manifest capture, 0 derivations). No exact match; `todos.md` `#1` remains `[ ]`; no phrase/key/credential was written to git (`analyze/out/` is gitignored; `found.txt` was not created).
+
+**Handoff / artifact.** Machine record: `analyze/out/r8/everyframe_ocr.json` (gitignored) with every token observation, per-frame engine/variant counts, evidence, pin status, construction and ledger. The 73-frame coverage is sufficient to close this pass as negative; a later phase MUST NOT re-run the same 900 s pass. If the set is re-pinned by another modality (ASR report, card graph), this artifact supplies the observed-word/negative evidence and the coverage matrix; the Phase 2 orders remain regenerable from `redstring_graph.json` adjacency. Next owner: Phase 4 stays parked until `round8-asr-audio` reports; Phase 5 stays gated (no exact 12-word pin).
