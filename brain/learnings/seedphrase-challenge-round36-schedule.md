@@ -49,3 +49,12 @@ pinned set with G1–G4 passing, no unpinned brute force, no media re-fetch, no 
 no fund transfers, no manifest edit, no secrets/phrases committed, no re-run of the 88
 logged-not-run drop-2 subsets or the three exhausted 11! sets (24,804,042 derivations), and
 no merge of the stale branches (`ead898d`, `9bcafcd`, `feea414`).
+
+**Runtime repair observed (2027-01-01T15:04Z):** order `11` stage 0 (`execute`, Phase 1)
+emitted its terminal result but its session lingered alive; the runtime auto-closed it and
+advanced. loop-events seq 314–315 record `worktree.merged` for `11-0-execute` and
+`stage.completed` for order `11` stage_index 0 (session
+`11-0-execute-20270101-150100-7546ea`). No re-run of Phase 1 occurred — `orders.json` still
+shows stages `[completed, active, pending, pending, pending, pending]` with stage 1 (Phase 2)
+active and 0 derivations, 0 sweeps, clean merge. This is a session-lifetime issue, not a
+work failure; no order was re-emitted and no duplicate dispatch was created.
