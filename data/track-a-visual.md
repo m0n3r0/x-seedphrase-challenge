@@ -106,3 +106,37 @@ the earlier 600x600 diff (mean abs 1.34/255). It adds no new digits or details.
 ### Open gap for phases 5-6
 The 5 missing badge numbers (2,7,8,10,11) and their objects are not visually recoverable with
 the available detectors/VLMs; a complete 12-word candidate phrase has not been produced.
+
+## Phase 5 — deterministic verification (negative result)
+
+Status: **not solved**. No candidate phrase produced an exact pubkey match to
+`6tCQWcfZFJhp1SYhLrZMGQCeLHyJ975zMdYivahjNHmV`.
+
+Verifier checks: `analyze/verify.py` matches SLIP-0010 ed25519 vector 1 (master key
+`2b4be7f1...` and `m/0'` key `68e0fe46...`); `analyze/phase5_verify.py` was cross-checked
+against `pubkey_from_words` on all 9 derivation paths below.
+
+Paths tested (9): `m/44'/501'/0'/0'`, `m/44'/501'/0'`, `m/44'/501'/0'/0`,
+`m/44'/501'`, `m/44'/501'/0'/1'`, `m/44'/501'/0'/1`, `m/44'/501'/1'/0'`,
+`m/44'/501'/0'/0'/0'`, `m/44'/501'/0'/0'/0`.
+
+| Family | Phrases | Passphrases | Paths | Derivations | Result |
+|---|---|---|---|---|---|
+| `index_arithmetic` (all 12-word consecutive BIP39 windows fwd/rev; ±1..±2047 arithmetic progressions from `duck`; small-start ±1..±29) | 6,915 | 9 (`""`, `1+7=8`, `duck`, `start with the duck`, `not the cat`, `inno_sol`, `your solana quant`, `solana quant`, `It's going to be hard, but I'll be okay`) | 9 | 560,115 | no match |
+| `phase4_object_160k_x4orders` (phase-4 partial mapping, 8 fixed positions + 20^4 unknown words, 4 orders: asc, desc, step7 from 1, step7 from duck@9) | 640,000 | 1 (`""`) | 9 | 5,760,000 | no match |
+| `census_object` (3 corrected-badge-census mapping variants × 2 step-7 orders × 20^4 unknown words) | 960,000 | 1 (`""`) | 9 | 8,640,000 | no match |
+| `analyze/search.py` on phase-4 160k candidate JSON | 160,000 × 3 passphrases (`1+7=8`, `duck`, `start with the duck`) | 3 | 4 (defaults) | 1,920,000 | no match |
+
+`analyze/verify.py` CLI was also exercised on 6 canonical index/step-7 candidates
+(`bip39_1_to_12`, `bip39_12_to_1`, `step7_1_12`, `duck_desc`, `duck_asc`, `duck_step7`): all MISMATCH.
+
+Total: **16,880,115 new derivations over ~1.77M phrase evaluations**, no exact match.
+An intermediate unbounded census variant (54 known-slot choices × 20^5 unknown slots × 2 orders)
+was aborted at 600s after >1.2M phrases with no match; use the bounded `CENSUS_VARIANTS`
+family in `analyze/phase5_verify.py` instead of repeating it.
+
+### Remaining gap
+The searched space covered BIP39 index/arithmetic orderings and object-word phrase families
+under the phase-4 partial mapping and exact badge census. A solution requires either the 5
+missing badge numbers/objects or a different encoding not yet identified; do not repeat the
+families above in the next round.
